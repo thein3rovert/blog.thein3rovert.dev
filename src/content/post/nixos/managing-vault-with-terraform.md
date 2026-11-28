@@ -1,5 +1,5 @@
 ---
-title: "Vault guardrails: Terraform for structure, Vault for secrets"
+title: "Giving my Vault some guardrails"
 description: "Giving my Vault the same treatment....Terraform owns the structure, Vault owns the values, and secrets never touch git."
 publishDate: "28 november 2026"
 tags: [vault, terraform, homelab, secrets]
