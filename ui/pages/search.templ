@@ -1,0 +1,64 @@
+package pages
+
+import (
+	"fmt"
+
+	"blog.thein3rovert.dev/content"
+	"blog.thein3rovert.dev/ui/components"
+	"blog.thein3rovert.dev/ui/layout"
+)
+
+func searchSummary(query string, count int) string {
+	if count == 1 {
+		return fmt.Sprintf("1 result for %q", query)
+	}
+	return fmt.Sprintf("%d results for %q", count, query)
+}
+
+templ Search(query string, results []content.Post, totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       "Search",
+			Description: "Search posts on blog.thein3rovert.dev",
+		},
+		layout.HeaderForPage("/search", totalWords),
+		"/search",
+		dev,
+	) {
+		<h1 class="blinking-title mb-6">Search</h1>
+		<form method="GET" action="/search" class="mb-8 flex gap-2">
+			<label for="search-input" class="sr-only">Search posts</label>
+			<input
+				id="search-input"
+				name="q"
+				type="search"
+				value={ query }
+				placeholder="grep -i '...' ~/posts"
+				autofocus
+				class="w-full max-w-lg rounded border border-border-strong bg-surface px-3 py-2 font-mono text-sm text-global-text focus:border-accent focus:outline-none"
+			/>
+			<button
+				type="submit"
+				class="cursor-pointer rounded border border-border-strong bg-surface px-4 py-2 font-mono text-sm text-accent hover:border-accent"
+			>
+				search
+			</button>
+		</form>
+		if query != "" {
+			<p class="mb-6 text-sm text-muted">{ searchSummary(query, len(results)) }</p>
+			if len(results) > 0 {
+				<ul class="space-y-6">
+					for _, p := range results {
+						<li class="grid gap-2 sm:grid-cols-[auto_1fr]">
+							@components.PostPreview(p)
+						</li>
+					}
+				</ul>
+			} else {
+				<p class="text-sm text-muted">No matching posts found. Try another term or browse <a href="/tags/" class="cactus-link text-accent">#tags</a>.</p>
+			}
+		} else {
+			<p class="text-sm text-muted">Type a keyword (e.g. nixos, terraform, vault, obsidian) to search across all posts.</p>
+		}
+	}
+}

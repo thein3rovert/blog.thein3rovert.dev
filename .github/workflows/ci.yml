@@ -2,53 +2,40 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [dev, master, go-rewrite]
   pull_request:
-    branches: [main]
+    branches: [master]
 
 permissions:
   contents: read
 
 jobs:
-  lint:
-    name: Check for build and type issues
+  build-and-test:
+    name: Build and test Go site
     runs-on: ubuntu-latest
 
     steps:
-      - name: checkout
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: install node
-        uses: actions/setup-node@v3
+      - name: Setup Go
+        uses: actions/setup-go@v5
         with:
-          node-version: 18
+          go-version: "1.24.6"
 
-      - name: install pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
-          run_install: false
-
-      - name: Get pnpm store directory
-        shell: bash
+      - name: Install templ & Tailwind v4 CLI
         run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+          go install github.com/a-h/templ/cmd/templ@v0.3.943
+          curl -fsSL https://github.com/tailwindlabs/tailwindcss/releases/download/v4.1.12/tailwindcss-linux-x64 -o /usr/local/bin/tailwindcss
+          chmod +x /usr/local/bin/tailwindcss
 
-      - name: Setup pnpm cache
-        uses: actions/cache@v3
-        with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+      - name: Generate templ & CSS
+        run: |
+          make generate
+          make css
 
-      - name: Install dependencies
-        run: pnpm install
+      - name: Run tests
+        run: go test -v -count=1 ./...
 
-        # use astro check for issues
-      - name: Run check
-        run: pnpm astro check
-
-        # ensure build works
-      - name: Run build
-        run: pnpm build
+      - name: Build binary
+        run: make build
