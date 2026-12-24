@@ -1,0 +1,14 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "templ generate && go build -o ./bin/site ./cmd/site"
+bin = "bin/site"
+args_bin = ["-mode", "dev"]
+include_ext = ["go", "templ"]
+exclude_dir = ["bin", "tmp", "dist", "styles", "node_modules", "src", "backlog", ".git"]
+exclude_regex = ["_templ\\.go$"]
+delay = 100
+
+[log]
+time = true
