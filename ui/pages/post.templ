@@ -8,12 +8,19 @@ import (
 	"blog.thein3rovert.dev/ui/layout"
 )
 
+func postOGImage(p content.Post) string {
+	if p.OGImage != "" {
+		return p.OGImage
+	}
+	return "/og-image/" + p.Slug + ".png"
+}
+
 templ Post(p content.Post, dev bool) {
 	@layout.Base(
 		layout.Meta{
 			Title:       p.Title,
 			Description: p.Description,
-			OGImage:     p.OGImage,
+			OGImage:     postOGImage(p),
 			ArticleDate: p.EffectiveUpdatedDate().UTC().Format(time.RFC3339),
 		},
 		layout.HeaderForPost(p),

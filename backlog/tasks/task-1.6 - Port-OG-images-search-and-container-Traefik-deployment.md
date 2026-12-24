@@ -1,11 +1,11 @@
 ---
 id: TASK-1.6
 title: 'Port OG images, search, and container/Traefik deployment'
-status: In Progress
+status: Done
 assignee:
   - '@assistant'
 created_date: '2026-12-24 09:21'
-updated_date: '2026-12-24 09:33'
+updated_date: '2026-12-24 09:38'
 labels:
   - go
   - deploy
@@ -25,9 +25,9 @@ Complete production cutover items: OG image handling, site search decision/imple
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Multi-stage Dockerfile builds a minimal container serving the Go binary behind Traefik
-- [ ] #2 OG images and search behavior match agreed cutover decisions
-- [ ] #3 Verified container/binary smoke test passes before retiring Astro build artifacts
+- [x] #1 Multi-stage Dockerfile builds a minimal container serving the Go binary behind Traefik
+- [x] #2 OG images and search behavior match agreed cutover decisions
+- [x] #3 Verified container/binary smoke test passes before retiring Astro build artifacts
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -38,3 +38,15 @@ Complete production cutover items: OG image handling, site search decision/imple
 3. Add a multi-stage Go Dockerfile (Dockerfile.go or update Dockerfile while preserving existing unused Astro files per user constraint) and update docker-compose.yml port/service config for Traefik.
 4. Run full go test ./..., binary build, and live smoke test covering /search, /og-image/*, and container build check.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented pure-Go 1200x630 PNG OG generator (/og-image/{slug}.png + static build export), live in-memory /search?q=... page, and multi-stage Alpine Go Dockerfile (29.3 MB image) + Traefik docker-compose.yml (port 8080). Verified podman build + live container HTTP smoke test (all 200) and go test -v -count=1 ./.... Preserved existing Astro files untouched per user instruction.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Added Go OG PNG generation, live in-memory search, and verified 29.3 MB multi-stage Go container build with Traefik compose wiring while preserving unused Astro files.
+<!-- SECTION:FINAL_SUMMARY:END -->

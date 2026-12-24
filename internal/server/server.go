@@ -14,6 +14,7 @@ import (
 
 	"blog.thein3rovert.dev/content"
 	"blog.thein3rovert.dev/internal/feed"
+	"blog.thein3rovert.dev/internal/og"
 	"blog.thein3rovert.dev/internal/render"
 	"blog.thein3rovert.dev/internal/routes"
 	"blog.thein3rovert.dev/internal/site"
@@ -27,19 +28,22 @@ type Options struct {
 }
 
 type Server struct {
-	opts   Options
-	hub    *hub
-	md     *render.Renderer
-	mu     sync.Mutex
-	store  *content.Store
-	router http.Handler
+	opts    Options
+	hub     *hub
+	md      *render.Renderer
+	mu      sync.Mutex
+	store   *content.Store
+	router  http.Handler
+	ogMu    sync.RWMutex
+	ogCache map[string][]byte
 }
 
 func New(opts Options) (*Server, error) {
 	s := &Server{
-		opts: opts,
-		hub:  newHub(),
-		md:   site.NewRenderer(),
+		opts:    opts,
+		hub:     newHub(),
+		md:      site.NewRenderer(),
+		ogCache: make(map[string][]byte),
 	}
 	store, err := content.Load(opts.Content, s.md)
 	if err != nil {
@@ -118,6 +122,39 @@ func (s *Server) buildRouter(store *content.Store) chi.Router {
 		_, _ = w.Write(feed.RobotsTxt())
 	})
 
+	r.Get("/search", func(w http.ResponseWriter, r *http.Request) {
+		q := strings.TrimSpace(r.URL.Query().Get("q"))
+		results := store.Search(q)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_ = pages.Search(q, results, store.TotalWordCount(), s.opts.Dev).Render(r.Context(), w)
+	})
+
+	r.Get("/og-image/*", func(w http.ResponseWriter, r *http.Request) {
+		raw := chi.URLParam(r, "*")
+		if !strings.HasSuffix(raw, ".png") {
+			http.NotFound(w, r)
+			return
+		}
+		slug := strings.TrimSuffix(raw, ".png")
+		post, ok := store.BySlug[slug]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		data, err := s.getOGImage(post)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		if s.opts.Dev {
+			w.Header().Set("Cache-Control", "no-cache")
+		} else {
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
+		_, _ = w.Write(data)
+	})
+
 	for _, p := range routes.All(store) {
 		if p.Path == "/404" {
 			continue
@@ -134,6 +171,27 @@ func (s *Server) buildRouter(store *content.Store) chi.Router {
 	r.NotFound(static.ServeHTTP)
 
 	return r
+}
+
+func (s *Server) getOGImage(p *content.Post) ([]byte, error) {
+	if !s.opts.Dev {
+		s.ogMu.RLock()
+		if cached, ok := s.ogCache[p.Slug]; ok {
+			s.ogMu.RUnlock()
+			return cached, nil
+		}
+		s.ogMu.RUnlock()
+	}
+	data, err := og.RenderPNG(p.Title, p.EffectiveUpdatedDate())
+	if err != nil {
+		return nil, err
+	}
+	if !s.opts.Dev {
+		s.ogMu.Lock()
+		s.ogCache[p.Slug] = data
+		s.ogMu.Unlock()
+	}
+	return data, nil
 }
 
 func pageHandler(p routes.Page, dev bool) http.HandlerFunc {

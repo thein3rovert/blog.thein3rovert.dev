@@ -16,6 +16,13 @@ import (
 	"blog.thein3rovert.dev/ui/layout"
 )
 
+func postOGImage(p content.Post) string {
+	if p.OGImage != "" {
+		return p.OGImage
+	}
+	return "/og-image/" + p.Slug + ".png"
+}
+
 func Post(p content.Post, dev bool) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -75,7 +82,7 @@ func Post(p content.Post, dev bool) templ.Component {
 			layout.Meta{
 				Title:       p.Title,
 				Description: p.Description,
-				OGImage:     p.OGImage,
+				OGImage:     postOGImage(p),
 				ArticleDate: p.EffectiveUpdatedDate().UTC().Format(time.RFC3339),
 			},
 			layout.HeaderForPost(p),

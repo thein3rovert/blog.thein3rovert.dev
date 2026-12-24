@@ -47,6 +47,10 @@ func TestServerRoutes(t *testing.T) {
 		{"/css/chroma.css", ".chroma"},
 		{"/css/site.css", "IoskeleyMono"},
 		{"/blog-images/clan.png", ""},
+		{"/search", "Search"},
+		{"/search?q=nixos", "results for"},
+		{"/search?q=terraform", "Vault"},
+		{"/search?q=no-such-term-xyz-999", "No matching posts found"},
 		{"/healthz", "ok"},
 	}
 
@@ -61,6 +65,20 @@ func TestServerRoutes(t *testing.T) {
 		if tc.wantContain != "" && !strings.Contains(rec.Body.String(), tc.wantContain) {
 			t.Errorf("GET %s: body missing %q", tc.path, tc.wantContain)
 		}
+	}
+
+	// Dynamic OG PNG endpoint must return a valid PNG image.
+	ogReq := httptest.NewRequest(http.MethodGet, "/og-image/nixos/agent-as-code.png", nil)
+	ogRec := httptest.NewRecorder()
+	srv.ServeHTTP(ogRec, ogReq)
+	if ogRec.Code != http.StatusOK {
+		t.Errorf("GET /og-image/nixos/agent-as-code.png: status %d, want 200", ogRec.Code)
+	}
+	if ct := ogRec.Header().Get("Content-Type"); ct != "image/png" {
+		t.Errorf("GET /og-image/nixos/agent-as-code.png: Content-Type %q, want image/png", ct)
+	}
+	if len(ogRec.Body.Bytes()) < 8 || string(ogRec.Body.Bytes()[:4]) != "\x89PNG" {
+		t.Errorf("GET /og-image/nixos/agent-as-code.png: response is not a valid PNG")
 	}
 
 	// Unknown route must return HTTP 404 with custom 404 page.

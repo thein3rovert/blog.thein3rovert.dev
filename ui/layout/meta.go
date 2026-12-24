@@ -93,6 +93,8 @@ func HeaderForPage(routePath string, words int) HeaderInfo {
 		filePath = "~/career"
 	case strings.HasPrefix(routePath, "/tags"):
 		filePath = "~/tags"
+	case strings.HasPrefix(routePath, "/search"):
+		filePath = "~/search"
 	}
 	return HeaderInfo{
 		FilePath:   filePath,

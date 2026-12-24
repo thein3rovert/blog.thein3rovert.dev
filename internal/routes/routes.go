@@ -14,6 +14,7 @@ import (
 
 	"blog.thein3rovert.dev/content"
 	"blog.thein3rovert.dev/internal/feed"
+	"blog.thein3rovert.dev/internal/og"
 	"blog.thein3rovert.dev/internal/render"
 	"blog.thein3rovert.dev/ui/pages"
 )
@@ -209,7 +210,30 @@ func Build(outDir string, static fs.FS, store *content.Store) (int, error) {
 	if err := writeMetaFiles(outDir, store, paths); err != nil {
 		return rendered, err
 	}
+	if err := writeOGImages(outDir, store); err != nil {
+		return rendered, err
+	}
 	return rendered, copyFS(static, ".", outDir)
+}
+
+func writeOGImages(outDir string, store *content.Store) error {
+	for _, p := range store.Posts {
+		if p.OGImage != "" {
+			continue
+		}
+		pngBytes, err := og.RenderPNG(p.Title, p.EffectiveUpdatedDate())
+		if err != nil {
+			return fmt.Errorf("og image %s: %w", p.Slug, err)
+		}
+		target := filepath.Join(outDir, "og-image", filepath.FromSlash(p.Slug)+".png")
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(target, pngBytes, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func writeMetaFiles(outDir string, store *content.Store, paths []string) error {

@@ -1,44 +1,44 @@
-# Dockerfile (for static site)
+# Multi-stage Dockerfile for blog.thein3rovert.dev (Go single-binary server)
 
 # ---- Build Stage ----
-# Use an official Node.js image as the base for building
-# 'alpine' versions are smaller
-FROM node:22-alpine AS builder
-# Set the working directory inside the container
+FROM golang:1.24.6-alpine AS builder
 WORKDIR /app
 
-# Enable pnpm (pinned: lockfile is pnpm 9 format, and pnpm 10+ ignores the
-# package.json "pnpm" config block, which breaks sharp/esbuild build scripts)
-RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+RUN apk add --no-cache curl ca-certificates libstdc++ libgcc
 
-# Copy package.json and lock file first to leverage Docker cache
-COPY package.json pnpm-lock.yaml ./
-# Install project dependencies
-RUN pnpm install --frozen-lockfile
+# Install templ matching go.mod + Tailwind CSS v4 standalone CLI
+RUN go install github.com/a-h/templ/cmd/templ@v0.3.943
+RUN curl -fsSL https://github.com/tailwindlabs/tailwindcss/releases/download/v4.1.12/tailwindcss-linux-x64-musl -o /usr/local/bin/tailwindcss \
+    && chmod +x /usr/local/bin/tailwindcss
 
-# Copy the rest of the application code (respects .dockerignore)
-COPY . .
-# Build the Astro site for production
-RUN pnpm build
-# The static files are now in /app/dist
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY assets ./assets
+COPY cmd ./cmd
+COPY content ./content
+COPY internal ./internal
+COPY styles ./styles
+COPY ui ./ui
+
+RUN templ generate \
+    && mkdir -p assets/static/css \
+    && tailwindcss -i styles/tailwind.css -o assets/static/css/site.css --minify \
+    && CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /site ./cmd/site
 
 # ---- Runtime Stage ----
-# Use an official Nginx image as the base for serving
-FROM nginx:1.27-alpine AS runtime
-# Set the working directory for Nginx files
-WORKDIR /usr/share/nginx/html
+FROM alpine:3.21 AS runtime
+RUN apk add --no-cache ca-certificates tzdata \
+    && adduser -D -u 1000 site
 
-# Remove default Nginx welcome page
-RUN rm -rf ./*
+COPY --from=builder /site /usr/local/bin/site
 
-# Copy the built static files from the 'builder' stage
-COPY --from=builder /app/dist .
+USER site
+ENV SITE_ADDR=:8080
+EXPOSE 8080
 
-# Copy our custom Nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
 
-# Expose port 80 (standard HTTP port)
-EXPOSE 80
-
-# Command to run Nginx in the foreground when the container starts
-CMD ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["/usr/local/bin/site"]
+CMD ["-mode", "serve"]
