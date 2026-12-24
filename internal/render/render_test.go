@@ -29,8 +29,8 @@ Check out [NixOS](https://nixos.org) and ![screenshot](./images/clan.png).
 	if !strings.Contains(html, `src="/blog-images/clan.png"`) {
 		t.Errorf("expected rewritten image path in %q", html)
 	}
-	if !strings.Contains(html, `class="chroma"`) || !strings.Contains(html, `class="language-go"`) {
-		t.Errorf("expected chroma code block markup in %q", html)
+	if !strings.Contains(html, `class="chroma"`) || !strings.Contains(html, `class="language-go"`) || !strings.Contains(html, `class="code-copy-btn"`) {
+		t.Errorf("expected chroma code block with copy button markup in %q", html)
 	}
 }
 

@@ -146,11 +146,16 @@ func (r *codeBlockRenderer) renderFencedCodeBlock(w util.BufWriter, source []byt
 		return ast.WalkStop, err
 	}
 
+	w.WriteString(`<div class="code-block">`)
+	w.WriteString(`<button type="button" class="code-copy-btn" aria-label="Copy code" title="Copy code">`)
+	w.WriteString(`<svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`)
+	w.WriteString(`<svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`)
+	w.WriteString(`</button>`)
 	fmt.Fprintf(w, "<pre tabindex=\"0\" class=\"chroma\"><code class=\"language-%s\">", lang)
 	if err := r.formatter.Format(w, r.style, iterator); err != nil {
 		return ast.WalkStop, err
 	}
-	w.WriteString("</code></pre>\n")
+	w.WriteString("</code></pre></div>\n")
 	return ast.WalkContinue, nil
 }
 

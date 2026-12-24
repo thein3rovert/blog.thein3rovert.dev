@@ -76,13 +76,17 @@ func Base(m Meta, info HeaderInfo, currentPath string, dev bool) templ.Component
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<script>\n\t\t\t\t(function () {\n\t\t\t\t\tfunction fallbackCopy(text) {\n\t\t\t\t\t\tvar ta = document.createElement(\"textarea\");\n\t\t\t\t\t\tta.value = text;\n\t\t\t\t\t\tta.setAttribute(\"readonly\", \"\");\n\t\t\t\t\t\tta.style.position = \"fixed\";\n\t\t\t\t\t\tta.style.opacity = \"0\";\n\t\t\t\t\t\tdocument.body.appendChild(ta);\n\t\t\t\t\t\tta.select();\n\t\t\t\t\t\ttry { document.execCommand(\"copy\"); } catch (e) {}\n\t\t\t\t\t\tdocument.body.removeChild(ta);\n\t\t\t\t\t}\n\t\t\t\t\tdocument.addEventListener(\"click\", function (e) {\n\t\t\t\t\t\tvar btn = e.target.closest && e.target.closest(\".code-copy-btn\");\n\t\t\t\t\t\tif (!btn) return;\n\t\t\t\t\t\tvar block = btn.closest(\".code-block\");\n\t\t\t\t\t\tvar code = block && block.querySelector(\"code\");\n\t\t\t\t\t\tif (!code) return;\n\t\t\t\t\t\tvar text = code.innerText;\n\t\t\t\t\t\tvar done = function () {\n\t\t\t\t\t\t\tbtn.classList.add(\"copied\");\n\t\t\t\t\t\t\tclearTimeout(btn._copyTimer);\n\t\t\t\t\t\t\tbtn._copyTimer = setTimeout(function () { btn.classList.remove(\"copied\"); }, 1600);\n\t\t\t\t\t\t};\n\t\t\t\t\t\tif (navigator.clipboard && navigator.clipboard.writeText) {\n\t\t\t\t\t\t\tnavigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tfallbackCopy(text);\n\t\t\t\t\t\t\tdone();\n\t\t\t\t\t\t}\n\t\t\t\t\t});\n\t\t\t\t})();\n\t\t\t</script>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		if dev {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<script>\n\t\t\t\t\t(function () {\n\t\t\t\t\t\tvar es = new EventSource('/__dev/events');\n\t\t\t\t\t\tvar wasDown = false;\n\t\t\t\t\t\tes.onopen = function () { if (wasDown) { location.reload(); } };\n\t\t\t\t\t\tes.onerror = function () { wasDown = true; };\n\t\t\t\t\t\tes.onmessage = function (e) { if (e.data === 'reload') { location.reload(); } };\n\t\t\t\t\t})();\n\t\t\t\t</script>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<script>\n\t\t\t\t\t(function () {\n\t\t\t\t\t\tvar es = new EventSource('/__dev/events');\n\t\t\t\t\t\tvar wasDown = false;\n\t\t\t\t\t\tes.onopen = function () { if (wasDown) { location.reload(); } };\n\t\t\t\t\t\tes.onerror = function () { wasDown = true; };\n\t\t\t\t\t\tes.onmessage = function (e) { if (e.data === 'reload') { location.reload(); } };\n\t\t\t\t\t})();\n\t\t\t\t</script>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

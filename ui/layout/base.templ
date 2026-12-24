@@ -17,6 +17,40 @@ templ Base(m Meta, info HeaderInfo, currentPath string, dev bool) {
 				{ children... }
 			</main>
 			@Footer()
+			<script>
+				(function () {
+					function fallbackCopy(text) {
+						var ta = document.createElement("textarea");
+						ta.value = text;
+						ta.setAttribute("readonly", "");
+						ta.style.position = "fixed";
+						ta.style.opacity = "0";
+						document.body.appendChild(ta);
+						ta.select();
+						try { document.execCommand("copy"); } catch (e) {}
+						document.body.removeChild(ta);
+					}
+					document.addEventListener("click", function (e) {
+						var btn = e.target.closest && e.target.closest(".code-copy-btn");
+						if (!btn) return;
+						var block = btn.closest(".code-block");
+						var code = block && block.querySelector("code");
+						if (!code) return;
+						var text = code.innerText;
+						var done = function () {
+							btn.classList.add("copied");
+							clearTimeout(btn._copyTimer);
+							btn._copyTimer = setTimeout(function () { btn.classList.remove("copied"); }, 1600);
+						};
+						if (navigator.clipboard && navigator.clipboard.writeText) {
+							navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+						} else {
+							fallbackCopy(text);
+							done();
+						}
+					});
+				})();
+			</script>
 			if dev {
 				<script>
 					(function () {
