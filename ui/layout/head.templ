@@ -9,9 +9,9 @@ templ Head(m Meta, path string) {
 	<meta charset="utf-8"/>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no"/>
 	<title>{ m.FullTitle() }</title>
-	<link href="/icon_1.svg" rel="icon" type="image/svg+xml"/>
-	<link href="/icon.png" rel="icon" type="image/png"/>
-	<link href="/icon.png" rel="apple-touch-icon"/>
+	<link href="/icon_1.svg?v=iv3" rel="icon" type="image/svg+xml"/>
+	<link href="/icon.png?v=iv3" rel="icon" type="image/png"/>
+	<link href="/icon.png?v=iv3" rel="apple-touch-icon"/>
 	<link href={ m.Canonical(path) } rel="canonical"/>
 	<meta name="title" content={ m.FullTitle() }/>
 	<meta name="description" content={ m.Desc() }/>

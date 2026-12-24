@@ -47,7 +47,7 @@ func Head(m Meta, path string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><link href=\"/icon_1.svg\" rel=\"icon\" type=\"image/svg+xml\"><link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"><link href=\"/icon.png\" rel=\"apple-touch-icon\"><link href=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><link href=\"/icon_1.svg?v=iv3\" rel=\"icon\" type=\"image/svg+xml\"><link href=\"/icon.png?v=iv3\" rel=\"icon\" type=\"image/png\"><link href=\"/icon.png?v=iv3\" rel=\"apple-touch-icon\"><link href=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
