@@ -107,10 +107,10 @@
 	--color-text-bright: #f2efe9;
 	--color-muted: #abb2b9;
 	--color-faint: #78828c;
-	--color-link: #dbb57c;
-	--color-accent: #dbb57c;
-	--color-accent-hover: #e7c796;
-	--color-accent-2: #a9c7a1;
+	--color-link: #a9c7a1;
+	--color-accent: #a9c7a1;
+	--color-accent-hover: #c0d8b9;
+	--color-accent-2: #a7c1de;
 	--color-quote: #abb2b9;
 
 	--font-mono: "IoskeleyMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -142,16 +142,16 @@
 			--color-text-bright: #f2efe9;
 			--color-muted: #abb2b9;
 			--color-faint: #78828c;
-			--color-link: #dbb57c;
-			--color-accent: #dbb57c;
-			--color-accent-hover: #e7c796;
-			--color-accent-2: #a9c7a1;
+			--color-link: #a9c7a1;
+			--color-accent: #a9c7a1;
+			--color-accent-hover: #c0d8b9;
+			--color-accent-2: #a7c1de;
 			--color-quote: #abb2b9;
-			--color-quote-border: rgba(219, 181, 124, 0.85);
+			--color-quote-border: rgba(169, 199, 161, 0.85);
 			--color-h1: #a9c7a1;
 			--color-h2: #a7c1de;
 			--color-h3: #dcbd8f;
-			--color-prose-link: #dbb57c;
+			--color-prose-link: #a9c7a1;
 			--color-link-hover-bg: #a9c7a1;
 			--color-link-hover-text: #1b2128;
 			--color-inline-code-text: #e0aba6;
@@ -161,7 +161,7 @@
 			--color-tag-hover: #c0d8b9;
 			--color-tag-bg: rgba(169, 199, 161, 0.15);
 			--color-tag-bg-hover: rgba(169, 199, 161, 0.24);
-			--color-selection: rgba(219, 181, 124, 0.28);
+			--color-selection: rgba(169, 199, 161, 0.28);
 			--color-table-header: #222930;
 
 			--syn-text: #d6d1c7;
@@ -192,16 +192,16 @@
 			--color-text-bright: #1d242b;
 			--color-muted: #5b6672;
 			--color-faint: #7b8590;
-			--color-link: #8c5f1f;
-			--color-accent: #8c5f1f;
-			--color-accent-hover: #734d17;
-			--color-accent-2: #4c7246;
+			--color-link: #4c7246;
+			--color-accent: #4c7246;
+			--color-accent-hover: #3d5e38;
+			--color-accent-2: #3f6690;
 			--color-quote: #5b6672;
-			--color-quote-border: rgba(196, 146, 70, 0.85);
+			--color-quote-border: rgba(110, 150, 102, 0.85);
 			--color-h1: #4c7246;
 			--color-h2: #3f6690;
 			--color-h3: #946a2e;
-			--color-prose-link: #8c5f1f;
+			--color-prose-link: #4c7246;
 			--color-link-hover-bg: #4c7246;
 			--color-link-hover-text: #eef0f2;
 			--color-inline-code-text: #974842;
@@ -211,7 +211,7 @@
 			--color-tag-hover: #3d5e38;
 			--color-tag-bg: rgba(110, 150, 102, 0.15);
 			--color-tag-bg-hover: rgba(110, 150, 102, 0.24);
-			--color-selection: rgba(196, 146, 70, 0.28);
+			--color-selection: rgba(110, 150, 102, 0.28);
 			--color-table-header: #e9ecef;
 
 			--syn-text: #3a434d;

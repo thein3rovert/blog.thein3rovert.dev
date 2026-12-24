@@ -38,7 +38,7 @@ var (
 	panelColor  = color.RGBA{R: 0x1f, G: 0x25, B: 0x2b, A: 0xff} // --bg-panel
 	mutedColor  = color.RGBA{R: 0xab, G: 0xb2, B: 0xb9, A: 0xff} // --text-soft
 	whiteColor  = color.RGBA{R: 0xe2, G: 0xde, B: 0xd6, A: 0xff} // --text (chalk)
-	accentColor = color.RGBA{R: 0xdb, G: 0xb5, B: 0x7c, A: 0xff} // --ochre
+	accentColor = color.RGBA{R: 0xa9, G: 0xc7, B: 0xa1, A: 0xff} // --sage
 
 	parseOnce   sync.Once
 	regularFont *opentype.Font
