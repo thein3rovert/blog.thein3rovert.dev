@@ -28,7 +28,7 @@ templ TerminalHeader(info HeaderInfo, currentPath string) {
 							{ link.Title }
 						</a>
 						if i < len(config.MenuLinks)-1 {
-							<span class="ml-1 text-gray-400">|</span>
+							<span class="ml-1 text-muted">|</span>
 						}
 					</span>
 				}
@@ -38,18 +38,24 @@ templ TerminalHeader(info HeaderInfo, currentPath string) {
 						class="no-highlight text-accent cursor-pointer font-mono text-[13px] hover:underline"
 						type="button"
 						title="Cycle theme"
-					>[gruvbox]</button>
+					>[ardoise-dark]</button>
 				</div>
 			</nav>
 		</div>
 	</header>
 	<script>
 		(function () {
-			var LABELS = { "dark": "gruvbox", "good-enough": "good-enough", "one-dark": "one-dark" };
+			var LABELS = {
+				"ardoise-dark": "ardoise-dark",
+				"ardoise-light": "ardoise-light",
+				"dark": "gruvbox",
+				"good-enough": "good-enough",
+				"one-dark": "one-dark"
+			};
 			function updateBtn() {
 				var btn = document.getElementById("theme-cycle-btn");
 				if (!btn) return;
-				var cur = document.documentElement.getAttribute("data-theme") || "dark";
+				var cur = document.documentElement.getAttribute("data-theme") || "ardoise-dark";
 				btn.textContent = "[" + (LABELS[cur] || cur) + "]";
 			}
 			var btn = document.getElementById("theme-cycle-btn");

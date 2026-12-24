@@ -9,7 +9,7 @@ templ BlogPostHeader(p content.Post) {
 				<span class="text-red-500">(Draft)</span>
 			}
 			<h1 class="blinking-title">{ p.Title }</h1>
-			<div class="text-gray-400">
+			<div class="text-muted">
 				Published: { formatLongDate(p.PublishDate) }
 				if p.UpdatedDate != nil && !p.UpdatedDate.Equal(p.PublishDate) {
 					<span class="ml-4">
@@ -18,17 +18,12 @@ templ BlogPostHeader(p content.Post) {
 				}
 			</div>
 			if len(p.Tags) > 0 {
-				<div class="text-gray-400">
-					Tags:
-					for i, tag := range p.Tags {
-						<span>
-							<a href={ templ.SafeURL("/tags/" + tag + "/") } class="text-accent hover:underline">
-								#{ tag }
-							</a>
-							if i < len(p.Tags)-1 {
-								<span>, </span>
-							}
-						</span>
+				<div class="text-muted flex flex-wrap items-center gap-1.5">
+					<span>Tags:</span>
+					for _, tag := range p.Tags {
+						<a href={ templ.SafeURL("/tags/" + tag + "/") } class="tag-pill no-highlight">
+							#{ tag }
+						</a>
 					}
 				</div>
 			}

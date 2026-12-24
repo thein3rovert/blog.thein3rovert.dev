@@ -38,30 +38,34 @@ templ Head(m Meta, path string) {
 	<link href="/rss.xml" title="Blog" rel="alternate" type="application/rss+xml"/>
 	<link rel="preload" href="/fonts/ioskeleyMono/IoskeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin/>
 	<link rel="stylesheet" href={ templ.SafeURL("/css/site.css?v=" + assets.SiteCSSVersion) }/>
-	<link rel="stylesheet" href="/css/chroma.css"/>
+	<link rel="stylesheet" href={ templ.SafeURL("/css/chroma.css?v=" + assets.SiteCSSVersion) }/>
 	<script>
 		(function () {
-			var THEMES = ["dark", "good-enough", "one-dark"];
+			var THEMES = ["ardoise-dark", "ardoise-light", "dark", "good-enough", "one-dark"];
+			var STORAGE_KEY = "site-theme";
+			var DEFAULT_THEME = "ardoise-dark";
 			function getUserPref() {
 				try {
-					var stored = localStorage.getItem("theme");
+					var stored = localStorage.getItem(STORAGE_KEY);
 					if (stored && THEMES.indexOf(stored) !== -1) return stored;
 				} catch (e) {}
-				return "dark";
+				return DEFAULT_THEME;
 			}
-			function setTheme(next) {
+			function setTheme(next, persist) {
 				if (THEMES.indexOf(next) === -1) return;
 				document.documentElement.setAttribute("data-theme", next);
-				try { localStorage.setItem("theme", next); } catch (e) {}
+				if (persist) {
+					try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+				}
 			}
 			function cycleTheme() {
-				var cur = document.documentElement.getAttribute("data-theme") || "dark";
+				var cur = document.documentElement.getAttribute("data-theme") || DEFAULT_THEME;
 				var idx = THEMES.indexOf(cur);
 				return THEMES[(idx + 1) % THEMES.length];
 			}
-			window.__setTheme = setTheme;
+			window.__setTheme = function (next) { setTheme(next, true); };
 			window.__cycleTheme = cycleTheme;
-			setTheme(getUserPref());
+			setTheme(getUserPref(), false);
 		})();
 	</script>
 }

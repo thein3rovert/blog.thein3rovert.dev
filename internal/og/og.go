@@ -33,10 +33,12 @@ const (
 )
 
 var (
-	bgColor     = color.RGBA{R: 0x1d, G: 0x1f, B: 0x21, A: 0xff}
-	mutedColor  = color.RGBA{R: 0xc9, G: 0xca, B: 0xcc, A: 0xff}
-	whiteColor  = color.RGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
-	accentColor = color.RGBA{R: 0x2b, G: 0xbc, B: 0x89, A: 0xff}
+	// Ardoise Dark (high-contrast slate) palette for OG social cards.
+	bgColor     = color.RGBA{R: 0x26, G: 0x2c, B: 0x35, A: 0xff} // --bg-page (darker slate)
+	panelColor  = color.RGBA{R: 0x1f, G: 0x25, B: 0x2b, A: 0xff} // --bg-panel
+	mutedColor  = color.RGBA{R: 0xab, G: 0xb2, B: 0xb9, A: 0xff} // --text-soft
+	whiteColor  = color.RGBA{R: 0xe2, G: 0xde, B: 0xd6, A: 0xff} // --text (chalk)
+	accentColor = color.RGBA{R: 0xdb, G: 0xb5, B: 0x7c, A: 0xff} // --ochre
 
 	parseOnce   sync.Once
 	regularFont *opentype.Font
@@ -83,9 +85,10 @@ func RenderPNG(title string, pubDate time.Time) ([]byte, error) {
 	img := image.NewRGBA(image.Rect(0, 0, Width, Height))
 	draw.Draw(img, img.Bounds(), &image.Uniform{bgColor}, image.Point{}, draw.Src)
 
-	// Top accent bar & footer divider matching the site's terminal aesthetic.
+	// Top accent bar, panel footer band, and divider matching Ardoise Dark.
 	draw.Draw(img, image.Rect(0, 0, Width, 6), &image.Uniform{accentColor}, image.Point{}, draw.Src)
 	footerY := Height - 110
+	draw.Draw(img, image.Rect(0, footerY, Width, Height), &image.Uniform{panelColor}, image.Point{}, draw.Src)
 	draw.Draw(img, image.Rect(0, footerY, Width, footerY+2), &image.Uniform{accentColor}, image.Point{}, draw.Src)
 
 	padX := 64

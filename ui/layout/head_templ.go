@@ -291,7 +291,20 @@ func Head(m Meta, path string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "\"><link rel=\"stylesheet\" href=\"/css/chroma.css\"><script>\n\t\t(function () {\n\t\t\tvar THEMES = [\"dark\", \"good-enough\", \"one-dark\"];\n\t\t\tfunction getUserPref() {\n\t\t\t\ttry {\n\t\t\t\t\tvar stored = localStorage.getItem(\"theme\");\n\t\t\t\t\tif (stored && THEMES.indexOf(stored) !== -1) return stored;\n\t\t\t\t} catch (e) {}\n\t\t\t\treturn \"dark\";\n\t\t\t}\n\t\t\tfunction setTheme(next) {\n\t\t\t\tif (THEMES.indexOf(next) === -1) return;\n\t\t\t\tdocument.documentElement.setAttribute(\"data-theme\", next);\n\t\t\t\ttry { localStorage.setItem(\"theme\", next); } catch (e) {}\n\t\t\t}\n\t\t\tfunction cycleTheme() {\n\t\t\t\tvar cur = document.documentElement.getAttribute(\"data-theme\") || \"dark\";\n\t\t\t\tvar idx = THEMES.indexOf(cur);\n\t\t\t\treturn THEMES[(idx + 1) % THEMES.length];\n\t\t\t}\n\t\t\twindow.__setTheme = setTheme;\n\t\t\twindow.__cycleTheme = cycleTheme;\n\t\t\tsetTheme(getUserPref());\n\t\t})();\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "\"><link rel=\"stylesheet\" href=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var21 templ.SafeURL
+		templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL("/css/chroma.css?v=" + assets.SiteCSSVersion))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/layout/head.templ`, Line: 41, Col: 90}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "\"><script>\n\t\t(function () {\n\t\t\tvar THEMES = [\"ardoise-dark\", \"ardoise-light\", \"dark\", \"good-enough\", \"one-dark\"];\n\t\t\tvar STORAGE_KEY = \"site-theme\";\n\t\t\tvar DEFAULT_THEME = \"ardoise-dark\";\n\t\t\tfunction getUserPref() {\n\t\t\t\ttry {\n\t\t\t\t\tvar stored = localStorage.getItem(STORAGE_KEY);\n\t\t\t\t\tif (stored && THEMES.indexOf(stored) !== -1) return stored;\n\t\t\t\t} catch (e) {}\n\t\t\t\treturn DEFAULT_THEME;\n\t\t\t}\n\t\t\tfunction setTheme(next, persist) {\n\t\t\t\tif (THEMES.indexOf(next) === -1) return;\n\t\t\t\tdocument.documentElement.setAttribute(\"data-theme\", next);\n\t\t\t\tif (persist) {\n\t\t\t\t\ttry { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}\n\t\t\t\t}\n\t\t\t}\n\t\t\tfunction cycleTheme() {\n\t\t\t\tvar cur = document.documentElement.getAttribute(\"data-theme\") || DEFAULT_THEME;\n\t\t\t\tvar idx = THEMES.indexOf(cur);\n\t\t\t\treturn THEMES[(idx + 1) % THEMES.length];\n\t\t\t}\n\t\t\twindow.__setTheme = function (next) { setTheme(next, true); };\n\t\t\twindow.__cycleTheme = cycleTheme;\n\t\t\tsetTheme(getUserPref(), false);\n\t\t})();\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

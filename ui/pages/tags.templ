@@ -29,13 +29,13 @@ templ Tags(counts []content.TagCount, totalWords int, dev bool) {
 			for _, tc := range counts {
 				<li class="flex items-center gap-x-2">
 					<a
-						class="cactus-link inline-block"
+						class="tag-pill no-highlight inline-block"
 						href={ templ.SafeURL("/tags/" + tc.Tag + "/") }
 						title={ "View posts with the tag: " + tc.Tag }
 					>
 						#{ tc.Tag }
 					</a>
-					<span class="inline-block">
+					<span class="text-muted inline-block">
 						- { postCountLabel(tc.Count) }
 					</span>
 				</li>

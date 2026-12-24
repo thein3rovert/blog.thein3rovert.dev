@@ -39,7 +39,10 @@ func TestWriteChromaCSS(t *testing.T) {
 	if err := render.WriteChromaCSS(&buf); err != nil {
 		t.Fatalf("WriteChromaCSS: %v", err)
 	}
-	if !strings.Contains(buf.String(), ".chroma") {
-		t.Errorf("expected .chroma rules in generated CSS")
+	css := buf.String()
+	for _, want := range []string{".chroma", "--syn-keyword", "--syn-string", "--color-code-bg"} {
+		if !strings.Contains(css, want) {
+			t.Errorf("expected %q in generated chroma CSS", want)
+		}
 	}
 }

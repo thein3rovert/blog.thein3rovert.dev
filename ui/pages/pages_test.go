@@ -22,7 +22,7 @@ func TestRenderCorePages(t *testing.T) {
 		t.Fatalf("Home render: %v", err)
 	}
 	homeHTML := homeBuf.String()
-	for _, want := range []string{"HI, I'M SAMAD.", "blinking-title", "scaleAscii", "theme-cycle-btn", "__cycleTheme", "/css/site.css"} {
+	for _, want := range []string{"HI, I'M SAMAD.", "blinking-title", "scaleAscii", "theme-cycle-btn", "__cycleTheme", "/css/site.css", `data-theme="ardoise-dark"`, "ardoise-light", "gruvbox", "good-enough", "one-dark"} {
 		if !strings.Contains(homeHTML, want) {
 			t.Errorf("Home HTML missing %q", want)
 		}

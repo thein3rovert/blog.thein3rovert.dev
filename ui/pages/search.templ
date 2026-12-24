@@ -35,17 +35,17 @@ templ Search(query string, results []content.Post, totalWords int, dev bool) {
 				value={ query }
 				placeholder="grep -i '...' ~/posts"
 				autofocus
-				class="w-full max-w-lg rounded border border-gray-600 bg-transparent px-3 py-2 font-mono text-sm text-global-text focus:border-accent focus:outline-none"
+				class="w-full max-w-lg rounded border border-border-strong bg-surface px-3 py-2 font-mono text-sm text-global-text focus:border-accent focus:outline-none"
 			/>
 			<button
 				type="submit"
-				class="cursor-pointer rounded border border-gray-600 px-4 py-2 font-mono text-sm text-accent hover:border-accent"
+				class="cursor-pointer rounded border border-border-strong bg-surface px-4 py-2 font-mono text-sm text-accent hover:border-accent"
 			>
 				search
 			</button>
 		</form>
 		if query != "" {
-			<p class="mb-6 text-sm text-gray-400">{ searchSummary(query, len(results)) }</p>
+			<p class="mb-6 text-sm text-muted">{ searchSummary(query, len(results)) }</p>
 			if len(results) > 0 {
 				<ul class="space-y-6">
 					for _, p := range results {
@@ -55,10 +55,10 @@ templ Search(query string, results []content.Post, totalWords int, dev bool) {
 					}
 				</ul>
 			} else {
-				<p class="text-sm text-gray-400">No matching posts found. Try another term or browse <a href="/tags/" class="cactus-link text-accent">#tags</a>.</p>
+				<p class="text-sm text-muted">No matching posts found. Try another term or browse <a href="/tags/" class="cactus-link text-accent">#tags</a>.</p>
 			}
 		} else {
-			<p class="text-sm text-gray-400">Type a keyword (e.g. nixos, terraform, vault, obsidian) to search across all posts.</p>
+			<p class="text-sm text-muted">Type a keyword (e.g. nixos, terraform, vault, obsidian) to search across all posts.</p>
 		}
 	}
 }

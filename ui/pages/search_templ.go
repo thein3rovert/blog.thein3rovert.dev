@@ -69,19 +69,19 @@ func Search(query string, results []content.Post, totalWords int, dev bool) temp
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" placeholder=\"grep -i '...' ~/posts\" autofocus class=\"w-full max-w-lg rounded border border-gray-600 bg-transparent px-3 py-2 font-mono text-sm text-global-text focus:border-accent focus:outline-none\"> <button type=\"submit\" class=\"cursor-pointer rounded border border-gray-600 px-4 py-2 font-mono text-sm text-accent hover:border-accent\">search</button></form>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" placeholder=\"grep -i '...' ~/posts\" autofocus class=\"w-full max-w-lg rounded border border-border-strong bg-surface px-3 py-2 font-mono text-sm text-global-text focus:border-accent focus:outline-none\"> <button type=\"submit\" class=\"cursor-pointer rounded border border-border-strong bg-surface px-4 py-2 font-mono text-sm text-accent hover:border-accent\">search</button></form>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if query != "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<p class=\"mb-6 text-sm text-gray-400\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<p class=\"mb-6 text-sm text-muted\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(searchSummary(query, len(results)))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/search.templ`, Line: 48, Col: 77}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/search.templ`, Line: 48, Col: 74}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -115,13 +115,13 @@ func Search(query string, results []content.Post, totalWords int, dev bool) temp
 						return templ_7745c5c3_Err
 					}
 				} else {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<p class=\"text-sm text-gray-400\">No matching posts found. Try another term or browse <a href=\"/tags/\" class=\"cactus-link text-accent\">#tags</a>.</p>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<p class=\"text-sm text-muted\">No matching posts found. Try another term or browse <a href=\"/tags/\" class=\"cactus-link text-accent\">#tags</a>.</p>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
 			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<p class=\"text-sm text-gray-400\">Type a keyword (e.g. nixos, terraform, vault, obsidian) to search across all posts.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<p class=\"text-sm text-muted\">Type a keyword (e.g. nixos, terraform, vault, obsidian) to search across all posts.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

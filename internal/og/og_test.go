@@ -14,11 +14,21 @@ func TestRenderPNG(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RenderPNG: %v", err)
 	}
-	cfg, err := png.DecodeConfig(bytes.NewReader(data))
+	img, err := png.Decode(bytes.NewReader(data))
 	if err != nil {
-		t.Fatalf("png.DecodeConfig: %v", err)
+		t.Fatalf("png.Decode: %v", err)
 	}
-	if cfg.Width != og.Width || cfg.Height != og.Height {
-		t.Errorf("got %dx%d, want %dx%d", cfg.Width, cfg.Height, og.Width, og.Height)
+	b := img.Bounds()
+	if b.Dx() != og.Width || b.Dy() != og.Height {
+		t.Errorf("got %dx%d, want %dx%d", b.Dx(), b.Dy(), og.Width, og.Height)
+	}
+	// Verify top accent bar uses Ardoise ochre (#dbb57c) and body uses darker slate (#262c35).
+	r, g, bl, _ := img.At(10, 2).RGBA()
+	if uint8(r>>8) != 0xdb || uint8(g>>8) != 0xb5 || uint8(bl>>8) != 0x7c {
+		t.Errorf("top accent pixel = #%02x%02x%02x, want #dbb57c", uint8(r>>8), uint8(g>>8), uint8(bl>>8))
+	}
+	r, g, bl, _ = img.At(10, 40).RGBA()
+	if uint8(r>>8) != 0x26 || uint8(g>>8) != 0x2c || uint8(bl>>8) != 0x35 {
+		t.Errorf("background pixel = #%02x%02x%02x, want #262c35", uint8(r>>8), uint8(g>>8), uint8(bl>>8))
 	}
 }
