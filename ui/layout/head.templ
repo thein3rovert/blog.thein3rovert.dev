@@ -1,0 +1,67 @@
+package layout
+
+import (
+	"blog.thein3rovert.dev/assets"
+	"blog.thein3rovert.dev/internal/config"
+)
+
+templ Head(m Meta, path string) {
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no"/>
+	<title>{ m.FullTitle() }</title>
+	<link href="/icon_1.svg" rel="icon" type="image/svg+xml"/>
+	<link href="/icon.png" rel="icon" type="image/png"/>
+	<link href="/icon.png" rel="apple-touch-icon"/>
+	<link href={ m.Canonical(path) } rel="canonical"/>
+	<meta name="title" content={ m.FullTitle() }/>
+	<meta name="description" content={ m.Desc() }/>
+	<meta name="author" content={ config.Site.Author }/>
+	<meta property="og:type" content={ m.OGType() }/>
+	<meta property="og:title" content={ m.Title }/>
+	<meta property="og:description" content={ m.Desc() }/>
+	<meta property="og:url" content={ m.Canonical(path) }/>
+	<meta property="og:site_name" content={ config.Site.Title }/>
+	<meta property="og:locale" content={ config.Site.OGLocale }/>
+	<meta property="og:image" content={ m.SocialImage() }/>
+	<meta property="og:image:width" content="1200"/>
+	<meta property="og:image:height" content="630"/>
+	if m.ArticleDate != "" {
+		<meta property="article:author" content={ config.Site.Author }/>
+		<meta property="article:published_time" content={ m.ArticleDate }/>
+	}
+	<meta property="twitter:card" content="summary_large_image"/>
+	<meta property="twitter:url" content={ m.Canonical(path) }/>
+	<meta property="twitter:title" content={ m.Title }/>
+	<meta property="twitter:description" content={ m.Desc() }/>
+	<meta property="twitter:image" content={ m.SocialImage() }/>
+	<link href="/sitemap-index.xml" rel="sitemap"/>
+	<link href="/rss.xml" title="Blog" rel="alternate" type="application/rss+xml"/>
+	<link rel="preload" href="/fonts/ioskeleyMono/IoskeleyMono-Regular.woff2" as="font" type="font/woff2" crossorigin/>
+	<link rel="stylesheet" href={ templ.SafeURL("/css/site.css?v=" + assets.SiteCSSVersion) }/>
+	<link rel="stylesheet" href="/css/chroma.css"/>
+	<script>
+		(function () {
+			var THEMES = ["dark", "good-enough", "one-dark"];
+			function getUserPref() {
+				try {
+					var stored = localStorage.getItem("theme");
+					if (stored && THEMES.indexOf(stored) !== -1) return stored;
+				} catch (e) {}
+				return "dark";
+			}
+			function setTheme(next) {
+				if (THEMES.indexOf(next) === -1) return;
+				document.documentElement.setAttribute("data-theme", next);
+				try { localStorage.setItem("theme", next); } catch (e) {}
+			}
+			function cycleTheme() {
+				var cur = document.documentElement.getAttribute("data-theme") || "dark";
+				var idx = THEMES.indexOf(cur);
+				return THEMES[(idx + 1) % THEMES.length];
+			}
+			window.__setTheme = setTheme;
+			window.__cycleTheme = cycleTheme;
+			setTheme(getUserPref());
+		})();
+	</script>
+}

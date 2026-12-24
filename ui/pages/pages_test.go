@@ -1,0 +1,41 @@
+package pages_test
+
+import (
+	"bytes"
+	"context"
+	"strings"
+	"testing"
+
+	"blog.thein3rovert.dev/content"
+	"blog.thein3rovert.dev/internal/render"
+	"blog.thein3rovert.dev/ui/pages"
+)
+
+func TestRenderCorePages(t *testing.T) {
+	store, err := content.Load(content.Embedded(), render.New())
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+
+	var homeBuf bytes.Buffer
+	if err := pages.Home(store.TotalWordCount(), false).Render(context.Background(), &homeBuf); err != nil {
+		t.Fatalf("Home render: %v", err)
+	}
+	homeHTML := homeBuf.String()
+	for _, want := range []string{"HI, I'M SAMAD.", "blinking-title", "scaleAscii", "theme-cycle-btn", "__cycleTheme", "/css/site.css"} {
+		if !strings.Contains(homeHTML, want) {
+			t.Errorf("Home HTML missing %q", want)
+		}
+	}
+
+	var postBuf bytes.Buffer
+	if err := pages.Post(store.Posts[0], false).Render(context.Background(), &postBuf); err != nil {
+		t.Fatalf("Post render: %v", err)
+	}
+	postHTML := postBuf.String()
+	for _, want := range []string{"to-top-btn", "IntersectionObserver", store.Posts[0].Title} {
+		if !strings.Contains(postHTML, want) {
+			t.Errorf("Post HTML missing %q", want)
+		}
+	}
+}

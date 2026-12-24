@@ -1,0 +1,71 @@
+package pages
+
+import (
+	"blog.thein3rovert.dev/ui/components"
+	"blog.thein3rovert.dev/ui/layout"
+)
+
+const asciiBanner = `████████ ██   ██ ███████ ██ ███    ██ ██████  ██████   ██████  ██    ██ ███████ ██████  ████████
+   ██    ██   ██ ██      ██ ████   ██      ██ ██   ██ ██    ██ ██    ██ ██      ██   ██    ██
+   ██    ███████ █████   ██ ██ ██  ██  █████  ██████  ██    ██ ██    ██ █████   ██████     ██
+   ██    ██   ██ ██      ██ ██  ██ ██      ██ ██   ██ ██    ██  ██  ██  ██      ██   ██    ██
+   ██    ██   ██ ███████ ██ ██   ████ ██████  ██   ██  ██████    ████   ███████ ██   ██    ██`
+
+const susanCainQuote = `"Our lives are so full of activity
+and chatter it's difficult to find quite time...
+Those are the moments that are the most creative
+for me. The location is less important than
+the choice to turn other things off.
+Because I find that the quitest
+times of my life speak
+the loudest".`
+
+templ Home(totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{Title: "Home"},
+		layout.HeaderForPage("/", totalWords),
+		"/",
+		dev,
+	) {
+		<section class="mb-4">
+			<h2 class="blinking-title mb-6">HI, I'M SAMAD.</h2>
+			<p class="mb-4 text-base">
+				Coder, cyclist, hiker, mini-PC enthusiast, soon-to-be long-haul homelaber, GNU/Linux guy, and
+				mid-tier keyboard snob. I use Nix, btw.
+			</p>
+			@components.SocialList()
+		</section>
+		<section aria-label="Journal">
+			<h2 class="blinking-title mb-6">JOURNAL</h2>
+			<div class="ascii-banner mb-6 font-mono">
+				<pre class="no-border leading-tight whitespace-pre">{ asciiBanner }</pre>
+			</div>
+			<div class="mb-4 text-base leading-relaxed">
+				<pre class="no-border mb-4 text-left whitespace-pre-wrap">{ susanCainQuote }</pre>
+				<p class="text-sm text-gray-400 italic">- Quite, Susan Cain;</p>
+			</div>
+		</section>
+		<script>
+			(function () {
+				function scaleAscii() {
+					var banner = document.querySelector(".ascii-banner");
+					var pre = banner && banner.querySelector("pre");
+					if (!banner || !pre) return;
+					pre.style.setProperty("--ascii-scale", "1");
+					var naturalWidth = pre.scrollWidth;
+					var containerWidth = banner.clientWidth;
+					if (naturalWidth > containerWidth && naturalWidth > 0) {
+						var scale = containerWidth / naturalWidth;
+						banner.style.setProperty("height", pre.scrollHeight * scale + "px");
+						pre.style.setProperty("--ascii-scale", String(scale));
+					} else {
+						banner.style.removeProperty("height");
+						pre.style.setProperty("--ascii-scale", "1");
+					}
+				}
+				scaleAscii();
+				window.addEventListener("resize", scaleAscii);
+			})();
+		</script>
+	}
+}

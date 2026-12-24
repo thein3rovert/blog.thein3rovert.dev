@@ -1,11 +1,11 @@
 ---
 id: TASK-1.4
 title: 'Port templ layouts, pages, Tailwind v4 styles, and theme switcher'
-status: In Progress
+status: Done
 assignee:
   - '@assistant'
 created_date: '2026-12-24 09:21'
-updated_date: '2026-12-24 09:27'
+updated_date: '2026-12-24 09:32'
 labels:
   - go
   - ui
@@ -26,9 +26,9 @@ Port the terminal-inspired Base layout, TerminalHeader, Footer, SocialList, them
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Tailwind v4 standalone CLI compiles styles/tailwind.css cleanly into assets/static/css/site.css
-- [ ] #2 Home, About, Blog, Terminal, Now, Career, Post detail, Tags index, Tag detail, and 404 templates compile with templ generate
-- [ ] #3 Theme cycling, blinking title cursor, ASCII banner scaling, and back-to-top button work without Astro runtime scripts
+- [x] #1 Tailwind v4 standalone CLI compiles styles/tailwind.css cleanly into assets/static/css/site.css
+- [x] #2 Home, About, Blog, Terminal, Now, Career, Post detail, Tags index, Tag detail, and 404 templates compile with templ generate
+- [x] #3 Theme cycling, blinking title cursor, ASCII banner scaling, and back-to-top button work without Astro runtime scripts
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -40,3 +40,15 @@ Port the terminal-inspired Base layout, TerminalHeader, Footer, SocialList, them
 4. Build ui/pages/ (home.templ, about.templ, blog.templ, terminal.templ, post.templ, markdownpage.templ, tags.templ, tagposts.templ, notfound.templ).
 5. Run templ generate and tailwindcss build inside nix develop to verify clean compilation.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Verified templ generate (39ms), tailwindcss v4 build (36KB minified site.css in 114ms with zero Node dependencies), and go test -v ./ui/... passing.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Ported all layouts, components, pages, Tailwind v4 styles, 3 dark themes, ASCII scaler, and back-to-top interactions to templ + standalone Tailwind v4.
+<!-- SECTION:FINAL_SUMMARY:END -->

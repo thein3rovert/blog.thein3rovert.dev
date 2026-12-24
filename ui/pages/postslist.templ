@@ -1,0 +1,55 @@
+package pages
+
+import (
+	"blog.thein3rovert.dev/content"
+	"blog.thein3rovert.dev/ui/components"
+	"blog.thein3rovert.dev/ui/layout"
+)
+
+templ PostsList(routePath string, posts []content.Post, prevURL, nextURL string, tags []string, totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       "Posts",
+			Description: "Ready my collection of posts and the things that interest me",
+		},
+		layout.HeaderForPage(routePath, totalWords),
+		routePath,
+		dev,
+	) {
+		<div class="mb-6 flex items-center gap-3">
+			<h1 class="blinking-title">Posts</h1>
+			<a class="text-accent" href="/rss.xml" target="_blank" rel="noopener noreferrer" aria-label="RSS Feed">
+				RSS
+			</a>
+		</div>
+		<div class="grid sm:grid-cols-[3fr_1fr] sm:gap-x-8 sm:gap-y-16">
+			<div>
+				<ul class="space-y-6">
+					for _, p := range posts {
+						<li class="grid gap-2 sm:grid-cols-[auto_1fr]">
+							@components.PostPreview(p)
+						</li>
+					}
+				</ul>
+				@components.Paginator(prevURL, "← Previous Page", nextURL, "Next Page →")
+			</div>
+			if len(tags) > 0 {
+				<aside class="mt-8 sm:mt-0">
+					<h2 class="mb-4 text-lg font-semibold">Tags</h2>
+					<ul class="flex flex-wrap gap-2">
+						for _, tag := range tags {
+							<li>
+								<a class="cactus-link inline-block text-sm" href={ templ.SafeURL("/tags/" + tag + "/") }>
+									#{ tag }
+								</a>
+							</li>
+						}
+					</ul>
+					<span class="mt-4 block">
+						<a class="hover:text-link text-sm" href="/tags/">View all →</a>
+					</span>
+				</aside>
+			}
+		</div>
+	}
+}

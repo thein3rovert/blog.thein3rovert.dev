@@ -1,0 +1,33 @@
+package layout
+
+import "blog.thein3rovert.dev/internal/config"
+
+templ Base(m Meta, info HeaderInfo, currentPath string, dev bool) {
+	<!DOCTYPE html>
+	<html class="scroll-smooth" lang={ config.Site.Lang } data-theme="dark">
+		<head>
+			@Head(m, currentPath)
+		</head>
+		<body class="bg-global-bg text-global-text flex min-h-screen flex-col font-mono text-sm antialiased">
+			<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50">
+				Skip to content
+			</a>
+			@TerminalHeader(info, currentPath)
+			<main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-8">
+				{ children... }
+			</main>
+			@Footer()
+			if dev {
+				<script>
+					(function () {
+						var es = new EventSource('/__dev/events');
+						var wasDown = false;
+						es.onopen = function () { if (wasDown) { location.reload(); } };
+						es.onerror = function () { wasDown = true; };
+						es.onmessage = function (e) { if (e.data === 'reload') { location.reload(); } };
+					})();
+				</script>
+			}
+		</body>
+	</html>
+}
