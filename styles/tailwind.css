@@ -356,6 +356,8 @@ a:hover {
 .prose p {
 	margin-top: 1.15rem;
 	margin-bottom: 1.15rem;
+	text-align: justify;
+	text-justify: inter-word;
 }
 
 .prose a {
