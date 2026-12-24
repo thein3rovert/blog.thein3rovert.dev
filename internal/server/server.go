@@ -1,0 +1,184 @@
+// Package server wires the chi router: prerendered routes, Chroma CSS,
+// RSS/sitemap/robots, static assets with 404 fallback, and dev SSE reload.
+package server
+
+import (
+	"io/fs"
+	"net/http"
+	"path"
+	"strings"
+	"sync"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+
+	"blog.thein3rovert.dev/content"
+	"blog.thein3rovert.dev/internal/feed"
+	"blog.thein3rovert.dev/internal/render"
+	"blog.thein3rovert.dev/internal/routes"
+	"blog.thein3rovert.dev/internal/site"
+	"blog.thein3rovert.dev/ui/pages"
+)
+
+type Options struct {
+	Dev     bool
+	Static  fs.FS
+	Content fs.FS
+}
+
+type Server struct {
+	opts   Options
+	hub    *hub
+	md     *render.Renderer
+	mu     sync.Mutex
+	store  *content.Store
+	router http.Handler
+}
+
+func New(opts Options) (*Server, error) {
+	s := &Server{
+		opts: opts,
+		hub:  newHub(),
+		md:   site.NewRenderer(),
+	}
+	store, err := content.Load(opts.Content, s.md)
+	if err != nil {
+		return nil, err
+	}
+	s.store = store
+	s.router = s.buildRouter(store)
+	return s, nil
+}
+
+func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.opts.Dev {
+		s.mu.Lock()
+		if store, err := content.Load(s.opts.Content, s.md); err == nil {
+			s.store = store
+			s.router = s.buildRouter(store)
+		}
+		router := s.router
+		s.mu.Unlock()
+		router.ServeHTTP(w, r)
+		return
+	}
+	s.mu.Lock()
+	router := s.router
+	s.mu.Unlock()
+	router.ServeHTTP(w, r)
+}
+
+func (s *Server) buildRouter(store *content.Store) chi.Router {
+	r := chi.NewRouter()
+
+	r.Use(middleware.StripSlashes)
+	r.Use(middleware.Recoverer)
+	if s.opts.Dev {
+		r.Use(middleware.Logger)
+	}
+
+	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok\n"))
+	})
+
+	r.Get("/css/chroma.css", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		if s.opts.Dev {
+			w.Header().Set("Cache-Control", "no-cache")
+		} else {
+			w.Header().Set("Cache-Control", "public, max-age=3600")
+		}
+		if err := render.WriteChromaCSS(w); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
+	})
+
+	r.Get("/rss.xml", func(w http.ResponseWriter, r *http.Request) {
+		writeXML(w, store, feed.RSS)
+	})
+	r.Get("/feed.xml", func(w http.ResponseWriter, r *http.Request) {
+		writeXML(w, store, feed.RSS)
+	})
+	r.Get("/sitemap-index.xml", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+		_, _ = w.Write(feed.SitemapIndex())
+	})
+	r.Get("/sitemap-0.xml", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+		all := routes.All(store)
+		paths := make([]string, 0, len(all))
+		for _, p := range all {
+			paths = append(paths, p.Path)
+		}
+		_, _ = w.Write(feed.Sitemap0(paths))
+	})
+	r.Get("/robots.txt", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = w.Write(feed.RobotsTxt())
+	})
+
+	for _, p := range routes.All(store) {
+		if p.Path == "/404" {
+			continue
+		}
+		r.Get(p.Path, pageHandler(p, s.opts.Dev))
+	}
+
+	if s.opts.Dev {
+		r.Get("/__dev/events", s.hub.serve)
+	}
+
+	static := &staticHandler{fsys: s.opts.Static, dev: s.opts.Dev}
+	r.Handle("/*", static)
+	r.NotFound(static.ServeHTTP)
+
+	return r
+}
+
+func pageHandler(p routes.Page, dev bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_ = p.Render(dev).Render(r.Context(), w)
+	}
+}
+
+func writeXML(w http.ResponseWriter, store *content.Store, gen func(*content.Store) ([]byte, error)) {
+	body, err := gen(store)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+	_, _ = w.Write(body)
+}
+
+type staticHandler struct {
+	fsys fs.FS
+	dev  bool
+}
+
+func (s *staticHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
+	if name == "" || name == "." {
+		s.notFound(w, r)
+		return
+	}
+	st, err := fs.Stat(s.fsys, name)
+	if err != nil || st.IsDir() {
+		s.notFound(w, r)
+		return
+	}
+	if s.dev {
+		w.Header().Set("Cache-Control", "no-cache")
+	} else {
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+	}
+	http.FileServerFS(s.fsys).ServeHTTP(w, r)
+}
+
+func (s *staticHandler) notFound(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusNotFound)
+	_ = pages.NotFound(s.dev).Render(r.Context(), w)
+}
