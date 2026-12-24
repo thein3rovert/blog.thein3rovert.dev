@@ -28,17 +28,18 @@ RUN templ generate \
 
 # ---- Runtime Stage ----
 FROM alpine:3.21 AS runtime
-RUN apk add --no-cache ca-certificates tzdata \
+RUN apk add --no-cache ca-certificates tzdata libcap \
     && adduser -D -u 1000 site
 
 COPY --from=builder /site /usr/local/bin/site
+RUN setcap cap_net_bind_service=+ep /usr/local/bin/site
 
 USER site
-ENV SITE_ADDR=:8080
-EXPOSE 8080
+ENV SITE_ADDR=:80
+EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
+    CMD wget -qO- http://127.0.0.1:80/healthz || exit 1
 
 ENTRYPOINT ["/usr/local/bin/site"]
 CMD ["-mode", "serve"]
