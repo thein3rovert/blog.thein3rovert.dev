@@ -1,0 +1,21 @@
+package pages
+
+import (
+	"blog.thein3rovert.dev/content"
+	"blog.thein3rovert.dev/ui/components"
+	"blog.thein3rovert.dev/ui/layout"
+)
+
+templ Blog(routePath, title string, posts []content.Post, totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       title,
+			Description: "Terminal-style file listing of blog posts",
+		},
+		layout.HeaderForPage(routePath, totalWords),
+		routePath,
+		dev,
+	) {
+		@components.TerminalListing(posts)
+	}
+}

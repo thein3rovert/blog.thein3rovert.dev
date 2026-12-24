@@ -1,0 +1,32 @@
+package components
+
+import "blog.thein3rovert.dev/content"
+
+templ BlogPostHeader(p content.Post) {
+	<div class="mb-8 font-mono text-sm">
+		<div class="mb-6 space-y-2">
+			if p.Draft {
+				<span class="text-red-500">(Draft)</span>
+			}
+			<h1 class="blinking-title">{ p.Title }</h1>
+			<div class="text-muted">
+				Published: { formatLongDate(p.PublishDate) }
+				if p.UpdatedDate != nil && !p.UpdatedDate.Equal(p.PublishDate) {
+					<span class="ml-4">
+						Updated: { formatLongDate(*p.UpdatedDate) }
+					</span>
+				}
+			</div>
+			if len(p.Tags) > 0 {
+				<div class="text-muted flex flex-wrap items-center gap-1.5">
+					<span>Tags:</span>
+					for _, tag := range p.Tags {
+						<a href={ templ.SafeURL("/tags/" + tag + "/") } class="tag-pill no-highlight">
+							#{ tag }
+						</a>
+					}
+				</div>
+			}
+		</div>
+	</div>
+}

@@ -1,0 +1,37 @@
+package pages
+
+import (
+	"blog.thein3rovert.dev/content"
+	"blog.thein3rovert.dev/ui/components"
+	"blog.thein3rovert.dev/ui/layout"
+)
+
+templ TagPosts(routePath, tag string, posts []content.Post, prevURL, nextURL string, totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       "Tag: " + tag,
+			Description: "View all posts with the tag - " + tag,
+		},
+		layout.HeaderForPage(routePath, totalWords),
+		routePath,
+		dev,
+	) {
+		<div class="mb-6 flex items-center">
+			<h1 class="sr-only">Posts with the tag { tag }</h1>
+			<a class="title text-accent" href="/tags/"><span class="sr-only">All </span>Tags</a>
+			<span aria-hidden="true" class="ms-2 me-3 text-xl">→</span>
+			<span aria-hidden="true" class="text-xl">#{ tag }</span>
+		</div>
+		<section aria-labelledby={ "tags-" + tag }>
+			<h2 id={ "tags-" + tag } class="sr-only">Post List</h2>
+			<ul class="space-y-6">
+				for _, p := range posts {
+					<li class="grid gap-2 sm:grid-cols-[auto_1fr]">
+						@components.PostPreview(p)
+					</li>
+				}
+			</ul>
+			@components.Paginator(prevURL, "← Previous Tags", nextURL, "Next Tags →")
+		</section>
+	}
+}
