@@ -148,10 +148,12 @@
 			--color-accent-2: #a9c7a1;
 			--color-quote: #abb2b9;
 			--color-quote-border: rgba(219, 181, 124, 0.85);
-			--color-h1: #dcbd8f;
+			--color-h1: #a9c7a1;
 			--color-h2: #a7c1de;
-			--color-h3: #a9c7a1;
+			--color-h3: #dcbd8f;
 			--color-prose-link: #dbb57c;
+			--color-link-hover-bg: #a9c7a1;
+			--color-link-hover-text: #1b2128;
 			--color-inline-code-text: #e0aba6;
 			--color-inline-code-bg: #1b2128;
 			--color-inline-code-weight: 500;
@@ -196,10 +198,12 @@
 			--color-accent-2: #4c7246;
 			--color-quote: #5b6672;
 			--color-quote-border: rgba(196, 146, 70, 0.85);
-			--color-h1: #946a2e;
+			--color-h1: #4c7246;
 			--color-h2: #3f6690;
-			--color-h3: #4c7246;
+			--color-h3: #946a2e;
 			--color-prose-link: #8c5f1f;
+			--color-link-hover-bg: #4c7246;
+			--color-link-hover-text: #eef0f2;
 			--color-inline-code-text: #974842;
 			--color-inline-code-bg: #dfe4e8;
 			--color-inline-code-weight: 500;
@@ -248,6 +252,8 @@
 			--color-h2: var(--color-global-text);
 			--color-h3: var(--color-global-text);
 			--color-prose-link: var(--color-global-text);
+			--color-link-hover-bg: var(--color-global-text);
+			--color-link-hover-text: var(--color-global-bg);
 			--color-inline-code-text: var(--color-global-bg);
 			--color-inline-code-bg: var(--color-global-text);
 			--color-inline-code-weight: 700;
@@ -296,6 +302,8 @@
 			--color-h2: var(--color-global-text);
 			--color-h3: var(--color-global-text);
 			--color-prose-link: var(--color-global-text);
+			--color-link-hover-bg: var(--color-global-text);
+			--color-link-hover-text: var(--color-global-bg);
 			--color-inline-code-text: var(--color-global-bg);
 			--color-inline-code-bg: var(--color-global-text);
 			--color-inline-code-weight: 700;
@@ -344,6 +352,8 @@
 			--color-h2: var(--color-global-text);
 			--color-h3: var(--color-global-text);
 			--color-prose-link: var(--color-global-text);
+			--color-link-hover-bg: var(--color-global-text);
+			--color-link-hover-text: var(--color-global-bg);
 			--color-inline-code-text: var(--color-global-bg);
 			--color-inline-code-bg: var(--color-global-text);
 			--color-inline-code-weight: 700;
@@ -424,7 +434,7 @@
 
 	.blinking-title::after {
 		content: "█";
-		color: var(--color-accent);
+		color: var(--color-h1);
 		animation: blink 1s infinite;
 		margin-left: 0.1em;
 	}
@@ -453,12 +463,12 @@
 
 /* Link hover block highlight */
 a:hover {
-	background-color: var(--color-global-text) !important;
-	color: var(--color-global-bg) !important;
+	background-color: var(--color-link-hover-bg) !important;
+	color: var(--color-link-hover-text) !important;
 	padding: 0.125rem 0.25rem;
 	border-radius: 2px;
 	font-weight: bold;
-	text-decoration: none;
+	text-decoration: none !important;
 }
 
 .no-highlight:hover {
