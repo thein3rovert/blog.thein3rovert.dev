@@ -92,3 +92,82 @@ func TestServerRoutes(t *testing.T) {
 		t.Errorf("GET /does-not-exist: expected 404 template body")
 	}
 }
+
+func TestDynamicNowRoutes(t *testing.T) {
+	polaris := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/now":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{
+				"status": {"content": "- Building Polaris", "updated_at": "2026-12-27T12:00:00Z"},
+				"posts": [{
+					"slug": "first-polaris-update",
+					"title": "First Polaris Update",
+					"content": "Listening to a clip:\n\n[Demo voice](/files/demo.m4a)\n\n` + "```mermaid\\ngraph LR\\n  A-->B\\n```" + `",
+					"tags": "polaris, audio",
+					"status": "published",
+					"published_at": "2026-12-27T12:00:00Z"
+				}]
+			}`))
+		case "/api/posts/first-polaris-update":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"slug":"first-polaris-update","title":"First Polaris Update","content":"[Demo voice](/files/demo.m4a)","tags":"polaris","published_at":"2026-12-27T12:00:00Z"}`))
+		case "/files/demo.m4a":
+			w.Header().Set("Content-Type", "audio/mp4")
+			_, _ = w.Write([]byte("FAKE-M4A-BYTES"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer polaris.Close()
+
+	srv, err := server.New(server.Options{
+		Dev:       false,
+		Static:    assets.Static(),
+		Content:   content.Embedded(),
+		NowAPIURL: polaris.URL,
+	})
+	if err != nil {
+		t.Fatalf("server.New: %v", err)
+	}
+
+	// Dynamic /now renders status, audio player, rewritten /now/files/ URL, and Mermaid loader.
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/now", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /now: status %d", rec.Code)
+	}
+	for _, want := range []string{"Building Polaris", "First Polaris Update", `src="/now/files/demo.m4a"`, `class="mermaid"`, "mermaid.initialize"} {
+		if !strings.Contains(rec.Body.String(), want) {
+			t.Errorf("GET /now missing %q", want)
+		}
+	}
+
+	// Permalink /now/{slug}
+	pRec := httptest.NewRecorder()
+	srv.ServeHTTP(pRec, httptest.NewRequest(http.MethodGet, "/now/first-polaris-update", nil))
+	if pRec.Code != http.StatusOK || !strings.Contains(pRec.Body.String(), "First Polaris Update") {
+		t.Fatalf("GET /now/first-polaris-update: status %d", pRec.Code)
+	}
+
+	// /now/rss.xml
+	rssRec := httptest.NewRecorder()
+	srv.ServeHTTP(rssRec, httptest.NewRequest(http.MethodGet, "/now/rss.xml", nil))
+	if rssRec.Code != http.StatusOK || !strings.Contains(rssRec.Body.String(), "First Polaris Update") {
+		t.Fatalf("GET /now/rss.xml: status %d", rssRec.Code)
+	}
+
+	// Proxied media /now/files/demo.m4a
+	fRec := httptest.NewRecorder()
+	srv.ServeHTTP(fRec, httptest.NewRequest(http.MethodGet, "/now/files/demo.m4a", nil))
+	if fRec.Code != http.StatusOK || fRec.Body.String() != "FAKE-M4A-BYTES" {
+		t.Fatalf("GET /now/files/demo.m4a: status=%d body=%q", fRec.Code, fRec.Body.String())
+	}
+
+	// Missing slug returns 404
+	missRec := httptest.NewRecorder()
+	srv.ServeHTTP(missRec, httptest.NewRequest(http.MethodGet, "/now/does-not-exist", nil))
+	if missRec.Code != http.StatusNotFound {
+		t.Fatalf("GET /now/does-not-exist: status %d, want 404", missRec.Code)
+	}
+}

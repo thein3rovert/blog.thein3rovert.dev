@@ -40,9 +40,10 @@ func main() {
 
 	case "dev":
 		srv, err := server.New(server.Options{
-			Dev:     true,
-			Static:  os.DirFS("assets/static"),
-			Content: os.DirFS("content"),
+			Dev:       true,
+			Static:    os.DirFS("assets/static"),
+			Content:   os.DirFS("content"),
+			NowAPIURL: os.Getenv("NOW_API_URL"),
 		})
 		if err != nil {
 			log.Fatalf("load content: %v", err)
@@ -56,9 +57,10 @@ func main() {
 
 	case "serve":
 		srv, err := server.New(server.Options{
-			Dev:     false,
-			Static:  assets.Static(),
-			Content: content.Embedded(),
+			Dev:       false,
+			Static:    assets.Static(),
+			Content:   content.Embedded(),
+			NowAPIURL: os.Getenv("NOW_API_URL"),
 		})
 		if err != nil {
 			log.Fatalf("load content: %v", err)
