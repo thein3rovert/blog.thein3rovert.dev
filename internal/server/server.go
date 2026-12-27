@@ -3,8 +3,11 @@
 package server
 
 import (
+	"errors"
 	"io/fs"
 	"net/http"
+	"net/http/httputil"
+	"net/url"
 	"path"
 	"strings"
 	"sync"
@@ -13,6 +16,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 
 	"blog.thein3rovert.dev/content"
+	"blog.thein3rovert.dev/internal/clients"
 	"blog.thein3rovert.dev/internal/feed"
 	"blog.thein3rovert.dev/internal/og"
 	"blog.thein3rovert.dev/internal/render"
@@ -22,28 +26,43 @@ import (
 )
 
 type Options struct {
-	Dev     bool
-	Static  fs.FS
-	Content fs.FS
+	Dev       bool
+	Static    fs.FS
+	Content   fs.FS
+	NowAPIURL string
 }
 
 type Server struct {
-	opts    Options
-	hub     *hub
-	md      *render.Renderer
-	mu      sync.Mutex
-	store   *content.Store
-	router  http.Handler
-	ogMu    sync.RWMutex
-	ogCache map[string][]byte
+	opts      Options
+	hub       *hub
+	md        *render.Renderer
+	nowClient *clients.NowClient
+	nowProxy  *httputil.ReverseProxy
+	mu        sync.Mutex
+	store     *content.Store
+	router    http.Handler
+	ogMu      sync.RWMutex
+	ogCache   map[string][]byte
 }
 
 func New(opts Options) (*Server, error) {
 	s := &Server{
-		opts:    opts,
-		hub:     newHub(),
-		md:      site.NewRenderer(),
-		ogCache: make(map[string][]byte),
+		opts:      opts,
+		hub:       newHub(),
+		md:        site.NewRenderer(),
+		nowClient: clients.NewNowClient(opts.NowAPIURL),
+		ogCache:   make(map[string][]byte),
+	}
+	if s.nowClient != nil {
+		if target, err := url.Parse(s.nowClient.BaseURL()); err == nil {
+			proxy := httputil.NewSingleHostReverseProxy(target)
+			origDirector := proxy.Director
+			proxy.Director = func(req *http.Request) {
+				origDirector(req)
+				req.Host = target.Host
+			}
+			s.nowProxy = proxy
+		}
 	}
 	store, err := content.Load(opts.Content, s.md)
 	if err != nil {
@@ -155,11 +174,82 @@ func (s *Server) buildRouter(store *content.Store) chi.Router {
 		_, _ = w.Write(data)
 	})
 
+	var fallbackNow *routes.Page
 	for _, p := range routes.All(store) {
 		if p.Path == "/404" {
 			continue
 		}
+		if p.Path == "/now" && s.nowClient != nil {
+			cp := p
+			fallbackNow = &cp
+			continue
+		}
 		r.Get(p.Path, pageHandler(p, s.opts.Dev))
+	}
+
+	if s.nowClient != nil {
+		r.Get("/now", func(w http.ResponseWriter, r *http.Request) {
+			nowFeed, err := s.nowClient.FetchNow(r.Context(), 20)
+			if err != nil || nowFeed == nil {
+				if fallbackNow != nil {
+					pageHandler(*fallbackNow, s.opts.Dev)(w, r)
+					return
+				}
+				http.Error(w, "now service unavailable", http.StatusBadGateway)
+				return
+			}
+			statusHTML, hasMermaid := render.RenderNowMarkdown(nowFeed.Status.Content)
+			rendered := make([]pages.RenderedNowPost, 0, len(nowFeed.Posts))
+			for _, p := range nowFeed.Posts {
+				bodyHTML, m := render.RenderNowMarkdown(p.Content)
+				if m {
+					hasMermaid = true
+				}
+				rendered = append(rendered, pages.RenderedNowPost{
+					Post:       p,
+					HTML:       bodyHTML,
+					HasMermaid: m,
+				})
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_ = pages.NowDynamic(nowFeed.Status, statusHTML, rendered, hasMermaid, store.TotalWordCount(), s.opts.Dev).Render(r.Context(), w)
+		})
+
+		r.Get("/now/rss.xml", func(w http.ResponseWriter, r *http.Request) {
+			nowFeed, err := s.nowClient.FetchNow(r.Context(), 30)
+			if err != nil || nowFeed == nil {
+				http.Error(w, "now feed unavailable", http.StatusBadGateway)
+				return
+			}
+			w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+			_, _ = w.Write(feed.NowRSS(nowFeed.Posts))
+		})
+
+		r.Get("/now/files/{filename}", func(w http.ResponseWriter, r *http.Request) {
+			if s.nowProxy == nil {
+				http.NotFound(w, r)
+				return
+			}
+			reqCopy := r.Clone(r.Context())
+			reqCopy.URL.Path = "/files/" + chi.URLParam(r, "filename")
+			s.nowProxy.ServeHTTP(w, reqCopy)
+		})
+
+		r.Get("/now/{slug}", func(w http.ResponseWriter, r *http.Request) {
+			slug := chi.URLParam(r, "slug")
+			post, err := s.nowClient.FetchPost(r.Context(), slug)
+			if errors.Is(err, clients.ErrNotFound) {
+				(&staticHandler{fsys: s.opts.Static, dev: s.opts.Dev}).notFound(w, r)
+				return
+			}
+			if err != nil || post == nil {
+				http.Error(w, "failed to load update", http.StatusBadGateway)
+				return
+			}
+			bodyHTML, hasMermaid := render.RenderNowMarkdown(post.Content)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_ = pages.NowPostPage(*post, bodyHTML, hasMermaid, store.TotalWordCount(), s.opts.Dev).Render(r.Context(), w)
+		})
 	}
 
 	if s.opts.Dev {

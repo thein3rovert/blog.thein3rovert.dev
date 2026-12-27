@@ -46,3 +46,14 @@ func TestWriteChromaCSS(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderNowMarkdown(t *testing.T) {
+	src := "```mermaid\ngraph LR\n  A-->B\n```\n\n[Voice note](/now/files/clip.m4a)\n"
+	html, hasMermaid := render.RenderNowMarkdown(src)
+	if !hasMermaid {
+		t.Fatalf("expected hasMermaid=true")
+	}
+	if !strings.Contains(html, `class="mermaid"`) || !strings.Contains(html, `<audio controls`) {
+		t.Errorf("unexpected rendered /now HTML: %s", html)
+	}
+}

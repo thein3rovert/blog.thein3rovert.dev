@@ -12,6 +12,7 @@ import (
 	"github.com/microcosm-cc/bluemonday"
 
 	"blog.thein3rovert.dev/content"
+	"blog.thein3rovert.dev/internal/clients"
 	"blog.thein3rovert.dev/internal/config"
 	"blog.thein3rovert.dev/internal/render"
 )
@@ -73,6 +74,39 @@ func RSS(store *content.Store) ([]byte, error) {
 	}
 	b.WriteString("  </channel>\n</rss>\n")
 	return b.Bytes(), nil
+}
+
+// NowRSS renders an RSS 2.0 XML feed for dynamic Polaris /now updates.
+func NowRSS(posts []clients.NowPost) []byte {
+	var b bytes.Buffer
+	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
+	b.WriteString(`<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">` + "\n")
+	b.WriteString("  <channel>\n")
+	writeXML(&b, "title", config.Site.Title+" — /now")
+	writeXML(&b, "description", "Short updates, photos, audio notes, and diagrams")
+	writeXML(&b, "link", config.Site.SiteURL+"/now")
+	fmt.Fprintf(&b, "    <atom:link href=\"%s/now/rss.xml\" rel=\"self\" type=\"application/rss+xml\"/>\n", xmlEscape(config.Site.SiteURL))
+	for _, p := range posts {
+		link := config.Site.SiteURL + "/now/" + p.Slug
+		title := p.Title
+		if title == "" {
+			title = p.DisplayDate()
+		}
+		pub := p.PublishedAt
+		if t := p.ParsedTime(); !t.IsZero() {
+			pub = t.UTC().Format(time.RFC1123Z)
+		}
+		rendered, _ := render.RenderNowMarkdown(p.Content)
+		b.WriteString("    <item>\n")
+		writeXML(&b, "title", title)
+		writeXML(&b, "pubDate", pub)
+		writeXML(&b, "link", link)
+		fmt.Fprintf(&b, "      <guid isPermaLink=\"true\">%s</guid>\n", xmlEscape(link))
+		fmt.Fprintf(&b, "      <content:encoded>%s</content:encoded>\n", xmlEscape(absolutizeImages(rendered)))
+		b.WriteString("    </item>\n")
+	}
+	b.WriteString("  </channel>\n</rss>\n")
+	return b.Bytes()
 }
 
 func SitemapIndex() []byte {

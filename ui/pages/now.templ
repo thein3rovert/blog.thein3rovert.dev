@@ -1,0 +1,159 @@
+package pages
+
+import (
+	"strings"
+
+	"blog.thein3rovert.dev/internal/clients"
+	"blog.thein3rovert.dev/ui/layout"
+)
+
+// RenderedNowPost pairs a Polaris /now post with its rendered HTML.
+type RenderedNowPost struct {
+	Post       clients.NowPost
+	HTML       string
+	HasMermaid bool
+}
+
+templ NowDynamic(status clients.NowStatus, statusHTML string, posts []RenderedNowPost, hasMermaid bool, totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       "Now",
+			Description: "What I'm up to right now — live updates, notes, audio, images, and diagrams",
+		},
+		layout.HeaderForPage("/now", totalWords),
+		"/now",
+		dev,
+	) {
+		<div class="w-full lg:max-w-4xl">
+			<div class="mb-6 flex items-baseline justify-between gap-4">
+				<h1 class="blinking-title">Now</h1>
+				<a href="/now/rss.xml" class="no-highlight text-accent text-xs hover:underline">[rss]</a>
+			</div>
+
+			if strings.TrimSpace(statusHTML) != "" {
+				<section class="mb-10 rounded border border-border bg-surface p-5">
+					<div class="prose">
+						@templ.Raw(statusHTML)
+					</div>
+					if status.UpdatedAt != "" {
+						<p class="text-muted mt-4 text-xs">Last updated: { status.DisplayDate() }</p>
+					}
+				</section>
+			}
+
+			<section>
+				<h2 class="mb-6 text-xl font-semibold" style="color: var(--color-h2)">Updates</h2>
+				if len(posts) == 0 {
+					<p class="text-muted text-sm">No live updates yet.</p>
+				} else {
+					for _, rp := range posts {
+						<article class="now-entry">
+							<div class="text-muted mb-2 flex flex-wrap items-center gap-2 text-xs">
+								<a href={ templ.SafeURL("/now/" + rp.Post.Slug) } class="no-highlight text-muted hover:underline">
+									<time datetime={ rp.Post.PublishedAt }>{ rp.Post.DisplayDate() }</time>
+								</a>
+								for _, tag := range rp.Post.TagList() {
+									<span class="tag-pill">#{ tag }</span>
+								}
+							</div>
+							if rp.Post.Title != "" {
+								<h3 class="mb-2 text-lg font-semibold">
+									<a href={ templ.SafeURL("/now/" + rp.Post.Slug) } class="no-highlight hover:underline" style="color: var(--color-h3)">
+										{ rp.Post.Title }
+									</a>
+								</h3>
+							}
+							<div class="prose">
+								@templ.Raw(rp.HTML)
+							</div>
+						</article>
+					}
+				}
+			</section>
+
+			<p class="text-muted mt-8 text-xs">
+				This is a <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer" class="cactus-link text-accent">now page</a>, powered live by Polaris.
+			</p>
+		</div>
+		if hasMermaid {
+			@mermaidLoader()
+		}
+	}
+}
+
+templ NowPostPage(post clients.NowPost, htmlBody string, hasMermaid bool, totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       nowPostTitle(post),
+			Description: "Update from /now on " + post.DisplayDate(),
+		},
+		layout.HeaderForPage("/now/"+post.Slug, totalWords),
+		"/now/"+post.Slug,
+		dev,
+	) {
+		<article class="w-full lg:max-w-4xl">
+			<div class="text-muted mb-3 flex flex-wrap items-center gap-2 text-xs">
+				<time datetime={ post.PublishedAt }>{ post.DisplayDate() }</time>
+				for _, tag := range post.TagList() {
+					<span class="tag-pill">#{ tag }</span>
+				}
+			</div>
+			if post.Title != "" {
+				<h1 class="blinking-title mb-6">{ post.Title }</h1>
+			}
+			<div class="prose">
+				@templ.Raw(htmlBody)
+			</div>
+			<div class="mt-10 flex items-center justify-between text-sm">
+				<a href="/now" class="cactus-link text-accent">&larr; Back to /now</a>
+				<button id="now-share-btn" type="button" class="no-highlight text-accent cursor-pointer font-mono hover:underline">[copy link]</button>
+			</div>
+		</article>
+		<script>
+			(function () {
+				var btn = document.getElementById("now-share-btn");
+				if (!btn) return;
+				btn.addEventListener("click", function () {
+					var u = window.location.href;
+					if (navigator.clipboard && navigator.clipboard.writeText) {
+						navigator.clipboard.writeText(u).then(function () {
+							btn.textContent = "[copied]";
+							setTimeout(function () { btn.textContent = "[copy link]"; }, 1600);
+						});
+					}
+				});
+			})();
+		</script>
+		if hasMermaid {
+			@mermaidLoader()
+		}
+	}
+}
+
+func nowPostTitle(p clients.NowPost) string {
+	if p.Title != "" {
+		return p.Title
+	}
+	return "Now — " + p.DisplayDate()
+}
+
+templ mermaidLoader() {
+	<script type="module">
+		import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+		mermaid.initialize({
+			startOnLoad: true,
+			theme: 'base',
+			themeVariables: {
+				darkMode: true,
+				background: '#1b2128',
+				primaryColor: '#262c35',
+				primaryTextColor: '#e2ded6',
+				primaryBorderColor: '#a9c7a1',
+				lineColor: '#abb2b9',
+				secondaryColor: '#1f252b',
+				tertiaryColor: '#2d3640',
+				fontFamily: 'IoskeleyMono, monospace'
+			}
+		});
+	</script>
+}
