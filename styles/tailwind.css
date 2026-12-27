@@ -470,6 +470,49 @@ pre.chroma {
 	font-weight: inherit !important;
 }
 
+/* Dynamic /now stream: timeline entries, audio players, and diagrams */
+.now-entry {
+	border-left: 2px solid var(--color-border-strong);
+	padding-left: 1.25rem;
+	margin-bottom: 2.25rem;
+}
+
+.audio-card {
+	background-color: var(--color-code-bg);
+	border: 1px solid var(--color-border);
+	border-radius: 6px;
+	padding: 0.75rem 1rem;
+	margin: 1rem 0;
+}
+
+.audio-card audio {
+	width: 100%;
+	display: block;
+	accent-color: var(--color-accent);
+}
+
+.audio-caption {
+	font-size: 12px;
+	color: var(--color-muted);
+	margin-bottom: 0.45rem;
+}
+
+.diagram-box {
+	background-color: var(--color-code-bg);
+	border: 1px solid var(--color-border);
+	border-radius: 6px;
+	padding: 1rem;
+	margin: 1rem 0;
+	overflow-x: auto;
+}
+
+.diagram-box svg {
+	max-width: 100%;
+	height: auto;
+	display: block;
+	margin: 0 auto;
+}
+
 .code-block {
 	position: relative;
 	margin: 1.25rem 0;
