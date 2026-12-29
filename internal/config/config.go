@@ -43,7 +43,6 @@ var MenuLinks = []MenuLink{
 	{Path: "/now", Title: "Now"},
 	{Path: "/glossary", Title: "Glossary"},
 	{Path: "/career", Title: "Career"},
-	{Path: "/search", Title: "Search"},
 }
 
 var Socials = SocialLinks{

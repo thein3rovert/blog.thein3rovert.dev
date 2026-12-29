@@ -144,13 +144,6 @@ func (s *Server) buildRouter(store *content.Store) chi.Router {
 		_, _ = w.Write(feed.RobotsTxt())
 	})
 
-	r.Get("/search", func(w http.ResponseWriter, r *http.Request) {
-		q := strings.TrimSpace(r.URL.Query().Get("q"))
-		results := store.Search(q)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = pages.Search(q, results, store.TotalWordCount(), s.opts.Dev).Render(r.Context(), w)
-	})
-
 	r.Get("/og-image/*", func(w http.ResponseWriter, r *http.Request) {
 		raw := chi.URLParam(r, "*")
 		if !strings.HasSuffix(raw, ".png") {

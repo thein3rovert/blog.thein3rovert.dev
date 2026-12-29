@@ -47,10 +47,6 @@ func TestServerRoutes(t *testing.T) {
 		{"/css/chroma.css", ".chroma"},
 		{"/css/site.css", "IoskeleyMono"},
 		{"/blog-images/clan.png", ""},
-		{"/search", "Search"},
-		{"/search?q=nixos", "results for"},
-		{"/search?q=terraform", "Vault"},
-		{"/search?q=no-such-term-xyz-999", "No matching posts found"},
 		{"/healthz", "ok"},
 	}
 
@@ -81,15 +77,17 @@ func TestServerRoutes(t *testing.T) {
 		t.Errorf("GET /og-image/nixos/agent-as-code.png: response is not a valid PNG")
 	}
 
-	// Unknown route must return HTTP 404 with custom 404 page.
-	req := httptest.NewRequest(http.MethodGet, "/does-not-exist", nil)
-	rec := httptest.NewRecorder()
-	srv.ServeHTTP(rec, req)
-	if rec.Code != http.StatusNotFound {
-		t.Errorf("GET /does-not-exist: status %d, want 404", rec.Code)
-	}
-	if !strings.Contains(rec.Body.String(), "404 | Oops something went wrong") {
-		t.Errorf("GET /does-not-exist: expected 404 template body")
+	// Unknown routes (including removed search routes) must return HTTP 404 with custom 404 page.
+	for _, notFoundPath := range []string{"/does-not-exist", "/search", "/search?q=nixos"} {
+		req := httptest.NewRequest(http.MethodGet, notFoundPath, nil)
+		rec := httptest.NewRecorder()
+		srv.ServeHTTP(rec, req)
+		if rec.Code != http.StatusNotFound {
+			t.Errorf("GET %s: status %d, want 404", notFoundPath, rec.Code)
+		}
+		if !strings.Contains(rec.Body.String(), "404 | Oops something went wrong") {
+			t.Errorf("GET %s: expected 404 template body", notFoundPath)
+		}
 	}
 }
 
