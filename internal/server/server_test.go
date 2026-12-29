@@ -171,3 +171,73 @@ func TestDynamicNowRoutes(t *testing.T) {
 		t.Fatalf("GET /now/does-not-exist: status %d, want 404", missRec.Code)
 	}
 }
+
+func TestDynamicGlossaryRoute(t *testing.T) {
+	polaris := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/glossary" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{
+			"glossaries": [{
+				"name": "Network Glossary",
+				"updated": "2026-11-25",
+				"terms": [{
+					"title": "Access VLAN",
+					"short_meaning": "assign a port to one VLAN",
+					"full_title": "Access VLAN (switchport access vlan) | assign a port to one VLAN",
+					"category": "Networking basics",
+					"date": "2026-11-25",
+					"body": "- **What it is:** an access port belongs to one VLAN.",
+					"line": 10,
+					"example": {
+						"title": "Example",
+						"body": "switchport access vlan 20 on user ports"
+					}
+				}]
+			}]
+		}`))
+	}))
+
+	srv, err := server.New(server.Options{
+		Dev:            false,
+		Static:         assets.Static(),
+		Content:        content.Embedded(),
+		GlossaryAPIURL: polaris.URL,
+	})
+	if err != nil {
+		t.Fatalf("server.New: %v", err)
+	}
+
+	// Live fetch renders glossary name, category, term title, markdown strong tag, and example.
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/glossary", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /glossary live: status %d, want 200", rec.Code)
+	}
+	body := rec.Body.String()
+	for _, want := range []string{
+		"Network Glossary",
+		"Networking basics",
+		"Access VLAN",
+		"assign a port to one VLAN",
+		"<strong>What it is:</strong>",
+		"switchport access vlan 20 on user ports",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("GET /glossary live missing %q", want)
+		}
+	}
+
+	// Shut Polaris down: /glossary must still return 200 using the cached feed.
+	polaris.Close()
+	cachedRec := httptest.NewRecorder()
+	srv.ServeHTTP(cachedRec, httptest.NewRequest(http.MethodGet, "/glossary", nil))
+	if cachedRec.Code != http.StatusOK {
+		t.Fatalf("GET /glossary cached: status %d, want 200", cachedRec.Code)
+	}
+	if !strings.Contains(cachedRec.Body.String(), "Access VLAN") {
+		t.Errorf("GET /glossary cached missing Access VLAN")
+	}
+}

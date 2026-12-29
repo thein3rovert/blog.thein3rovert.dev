@@ -26,32 +26,35 @@ import (
 )
 
 type Options struct {
-	Dev       bool
-	Static    fs.FS
-	Content   fs.FS
-	NowAPIURL string
+	Dev            bool
+	Static         fs.FS
+	Content        fs.FS
+	NowAPIURL      string
+	GlossaryAPIURL string
 }
 
 type Server struct {
-	opts      Options
-	hub       *hub
-	md        *render.Renderer
-	nowClient *clients.NowClient
-	nowProxy  *httputil.ReverseProxy
-	mu        sync.Mutex
-	store     *content.Store
-	router    http.Handler
-	ogMu      sync.RWMutex
-	ogCache   map[string][]byte
+	opts           Options
+	hub            *hub
+	md             *render.Renderer
+	nowClient      *clients.NowClient
+	glossaryClient *clients.GlossaryClient
+	nowProxy       *httputil.ReverseProxy
+	mu             sync.Mutex
+	store          *content.Store
+	router         http.Handler
+	ogMu           sync.RWMutex
+	ogCache        map[string][]byte
 }
 
 func New(opts Options) (*Server, error) {
 	s := &Server{
-		opts:      opts,
-		hub:       newHub(),
-		md:        site.NewRenderer(),
-		nowClient: clients.NewNowClient(opts.NowAPIURL),
-		ogCache:   make(map[string][]byte),
+		opts:           opts,
+		hub:            newHub(),
+		md:             site.NewRenderer(),
+		nowClient:      clients.NewNowClient(opts.NowAPIURL),
+		glossaryClient: clients.NewGlossaryClient(opts.GlossaryAPIURL),
+		ogCache:        make(map[string][]byte),
 	}
 	if s.nowClient != nil {
 		if target, err := url.Parse(s.nowClient.BaseURL()); err == nil {
@@ -252,6 +255,20 @@ func (s *Server) buildRouter(store *content.Store) chi.Router {
 		})
 	}
 
+	r.Get("/glossary", func(w http.ResponseWriter, r *http.Request) {
+		var sections []pages.GlossarySection
+		hasMermaid := false
+
+		if s.glossaryClient != nil {
+			if feed, _, err := s.glossaryClient.FetchGlossaries(r.Context()); err == nil && feed != nil {
+				sections, hasMermaid = buildGlossarySections(feed.Glossaries)
+			}
+		}
+
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_ = pages.GlossaryPage(sections, hasMermaid, store.TotalWordCount(), s.opts.Dev).Render(r.Context(), w)
+	})
+
 	if s.opts.Dev {
 		r.Get("/__dev/events", s.hub.serve)
 	}
@@ -282,6 +299,57 @@ func (s *Server) getOGImage(p *content.Post) ([]byte, error) {
 		s.ogMu.Unlock()
 	}
 	return data, nil
+}
+
+func buildGlossarySections(glossaries []clients.Glossary) ([]pages.GlossarySection, bool) {
+	sections := make([]pages.GlossarySection, 0, len(glossaries))
+	hasMermaid := false
+
+	for _, g := range glossaries {
+		catIndex := make(map[string]int)
+		var categories []pages.GlossaryCategoryGroup
+
+		for _, term := range g.Terms {
+			bodyHTML, bodyMermaid := render.RenderNowMarkdown(term.Body)
+			termMermaid := bodyMermaid
+			exampleHTML := ""
+			if term.Example != nil && strings.TrimSpace(term.Example.Body) != "" {
+				var exMermaid bool
+				exampleHTML, exMermaid = render.RenderNowMarkdown(term.Example.Body)
+				if exMermaid {
+					termMermaid = true
+				}
+			}
+			if termMermaid {
+				hasMermaid = true
+			}
+
+			rt := pages.RenderedGlossaryTerm{
+				Term:        term,
+				BodyHTML:    bodyHTML,
+				ExampleHTML: exampleHTML,
+				HasMermaid:  termMermaid,
+			}
+
+			idx, ok := catIndex[term.Category]
+			if !ok {
+				idx = len(categories)
+				catIndex[term.Category] = idx
+				categories = append(categories, pages.GlossaryCategoryGroup{
+					Name: term.Category,
+				})
+			}
+			categories[idx].Terms = append(categories[idx].Terms, rt)
+		}
+
+		sections = append(sections, pages.GlossarySection{
+			GlossaryName: g.Name,
+			Updated:      g.Updated,
+			Categories:   categories,
+		})
+	}
+
+	return sections, hasMermaid
 }
 
 func pageHandler(p routes.Page, dev bool) http.HandlerFunc {

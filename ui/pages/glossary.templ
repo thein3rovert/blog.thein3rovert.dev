@@ -1,0 +1,106 @@
+package pages
+
+import (
+	"strings"
+
+	"blog.thein3rovert.dev/internal/clients"
+	"blog.thein3rovert.dev/ui/layout"
+)
+
+// RenderedGlossaryTerm pairs a glossary term with its pre-rendered HTML body and example.
+type RenderedGlossaryTerm struct {
+	Term        clients.GlossaryTerm
+	BodyHTML    string
+	ExampleHTML string
+	HasMermaid  bool
+}
+
+// GlossaryCategoryGroup groups terms under a single ## category heading.
+type GlossaryCategoryGroup struct {
+	Name  string
+	Terms []RenderedGlossaryTerm
+}
+
+// GlossarySection represents one published glossary file grouped by category.
+type GlossarySection struct {
+	GlossaryName string
+	Updated      string
+	Categories   []GlossaryCategoryGroup
+}
+
+templ GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       "Glossary",
+			Description: "Words and ideas I keep notes on, published from my glossaries.",
+		},
+		layout.HeaderForPage("/glossary", totalWords),
+		"/glossary",
+		dev,
+	) {
+		<div class="w-full lg:max-w-4xl">
+			<div class="mb-6">
+				<h1 class="blinking-title">Glossary</h1>
+				<p class="text-muted mt-2 text-sm">Words and ideas I keep notes on, published from my glossaries.</p>
+			</div>
+
+			if len(sections) == 0 {
+				<p class="text-muted text-sm">No published glossaries yet.</p>
+			} else {
+				for _, sec := range sections {
+					<section class="mb-12">
+						<div class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
+							<h2 class="text-xl font-semibold" style="color: var(--color-h2)">{ sec.GlossaryName }</h2>
+							if sec.Updated != "" {
+								<span class="text-muted text-xs">Updated { sec.Updated }</span>
+							}
+						</div>
+
+						for _, cat := range sec.Categories {
+							<div class="mb-8">
+								if cat.Name != "" {
+									<h3 class="mb-4 text-lg font-semibold" style="color: var(--color-h3)">{ cat.Name }</h3>
+								}
+								for _, rt := range cat.Terms {
+									<article class="now-entry">
+										<div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+											<h4 class="text-base font-semibold text-accent">{ rt.Term.Title }</h4>
+											if rt.Term.Date != "" {
+												<span class="text-muted text-xs">learnt { rt.Term.Date }</span>
+											}
+										</div>
+										if rt.Term.ShortMeaning != "" {
+											<p class="text-muted mb-3 text-sm italic">{ rt.Term.ShortMeaning }</p>
+										}
+										if strings.TrimSpace(rt.BodyHTML) != "" {
+											<div class="prose">
+												@templ.Raw(rt.BodyHTML)
+											</div>
+										}
+										if strings.TrimSpace(rt.ExampleHTML) != "" {
+											<div class="mt-3 rounded border border-border bg-surface p-4">
+												<p class="text-muted mb-2 text-xs font-semibold uppercase tracking-wide">
+													if rt.Term.Example != nil && strings.TrimSpace(rt.Term.Example.Title) != "" {
+														{ rt.Term.Example.Title }
+													} else {
+														Example
+													}
+												</p>
+												<div class="prose">
+													@templ.Raw(rt.ExampleHTML)
+												</div>
+											</div>
+										}
+									</article>
+								}
+							</div>
+						}
+					</section>
+				}
+			}
+		</div>
+		if hasMermaid {
+			@mermaidLoader()
+		}
+	}
+}

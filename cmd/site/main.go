@@ -40,10 +40,11 @@ func main() {
 
 	case "dev":
 		srv, err := server.New(server.Options{
-			Dev:       true,
-			Static:    os.DirFS("assets/static"),
-			Content:   os.DirFS("content"),
-			NowAPIURL: os.Getenv("NOW_API_URL"),
+			Dev:            true,
+			Static:         os.DirFS("assets/static"),
+			Content:        os.DirFS("content"),
+			NowAPIURL:      os.Getenv("NOW_API_URL"),
+			GlossaryAPIURL: glossaryAPIURL(),
 		})
 		if err != nil {
 			log.Fatalf("load content: %v", err)
@@ -57,10 +58,11 @@ func main() {
 
 	case "serve":
 		srv, err := server.New(server.Options{
-			Dev:       false,
-			Static:    assets.Static(),
-			Content:   content.Embedded(),
-			NowAPIURL: os.Getenv("NOW_API_URL"),
+			Dev:            false,
+			Static:         assets.Static(),
+			Content:        content.Embedded(),
+			NowAPIURL:      os.Getenv("NOW_API_URL"),
+			GlossaryAPIURL: glossaryAPIURL(),
 		})
 		if err != nil {
 			log.Fatalf("load content: %v", err)
@@ -77,4 +79,11 @@ func main() {
 	default:
 		log.Fatalf("unknown mode %q (want build, serve, or dev)", *mode)
 	}
+}
+
+func glossaryAPIURL() string {
+	if v := os.Getenv("GLOSSARY_API_URL"); v != "" {
+		return v
+	}
+	return os.Getenv("NOW_API_URL")
 }

@@ -41,6 +41,7 @@ var MenuLinks = []MenuLink{
 	{Path: "/about", Title: "About"},
 	{Path: "/blog", Title: "Blog"},
 	{Path: "/now", Title: "Now"},
+	{Path: "/glossary", Title: "Glossary"},
 	{Path: "/career", Title: "Career"},
 	{Path: "/search", Title: "Search"},
 }
