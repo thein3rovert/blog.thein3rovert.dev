@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"fmt"
 	"strings"
 
 	"blog.thein3rovert.dev/internal/clients"
@@ -28,6 +29,26 @@ type GlossarySection struct {
 	Categories   []GlossaryCategoryGroup
 }
 
+func glossaryShortName(name string) string {
+	trimmed := strings.TrimSpace(name)
+	const suffix = " glossary"
+	if len(trimmed) > len(suffix) && strings.HasSuffix(strings.ToLower(trimmed), suffix) {
+		return strings.TrimSpace(trimmed[:len(trimmed)-len(suffix)])
+	}
+	return trimmed
+}
+
+func glossaryTermCountLabel(sec GlossarySection) string {
+	n := 0
+	for _, cat := range sec.Categories {
+		n += len(cat.Terms)
+	}
+	if n == 1 {
+		return "1 term"
+	}
+	return fmt.Sprintf("%d terms", n)
+}
+
 templ GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, dev bool) {
 	@layout.Base(
 		layout.Meta{
@@ -48,59 +69,65 @@ templ GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, 
 				<p class="text-muted text-sm">No published glossaries yet.</p>
 			} else {
 				for _, sec := range sections {
-					<section class="mb-12">
-						<div class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
-							<h2 class="text-xl font-semibold" style="color: var(--color-h2)">{ sec.GlossaryName }</h2>
+					<details class="glossary-section mb-12">
+						<summary class="glossary-section-summary">
+							<svg class="glossary-section-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M9 6l6 6-6 6"></path>
+							</svg>
+							<span class="glossary-section-title">{ glossaryShortName(sec.GlossaryName) }</span>
+							<span class="glossary-section-count">{ glossaryTermCountLabel(sec) }</span>
 							if sec.Updated != "" {
-								<span class="text-muted text-xs">Updated { sec.Updated }</span>
+								<span class="glossary-section-updated">Updated { sec.Updated }</span>
+							}
+						</summary>
+
+						<div class="glossary-section-body">
+							for _, cat := range sec.Categories {
+								<div class="mb-8">
+									if cat.Name != "" {
+										<h3 class="mb-4 text-lg font-semibold" style="color: var(--color-h3)">{ cat.Name }</h3>
+									}
+									for _, rt := range cat.Terms {
+										<details class="glossary-term">
+											<summary class="glossary-term-summary">
+												<svg class="glossary-term-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+													<path d="M9 6l6 6-6 6"></path>
+												</svg>
+												<span class="glossary-term-title text-accent">{ rt.Term.Title }</span>
+												if rt.Term.ShortMeaning != "" {
+													<span class="glossary-term-meaning">— { rt.Term.ShortMeaning }</span>
+												}
+												if rt.Term.Date != "" {
+													<span class="glossary-term-date">learnt { rt.Term.Date }</span>
+												}
+											</summary>
+											<div class="glossary-term-body">
+												if strings.TrimSpace(rt.BodyHTML) != "" {
+													<div class="prose">
+														@templ.Raw(rt.BodyHTML)
+													</div>
+												}
+												if strings.TrimSpace(rt.ExampleHTML) != "" {
+													<div class="mt-3 rounded border border-border bg-surface p-4">
+														<p class="text-muted mb-2 text-xs font-semibold uppercase tracking-wide">
+															if rt.Term.Example != nil && strings.TrimSpace(rt.Term.Example.Title) != "" {
+																{ rt.Term.Example.Title }
+															} else {
+																Example
+															}
+														</p>
+														<div class="prose">
+															@templ.Raw(rt.ExampleHTML)
+														</div>
+													</div>
+												}
+											</div>
+										</details>
+									}
+								</div>
 							}
 						</div>
-
-						for _, cat := range sec.Categories {
-							<div class="mb-8">
-								if cat.Name != "" {
-									<h3 class="mb-4 text-lg font-semibold" style="color: var(--color-h3)">{ cat.Name }</h3>
-								}
-								for _, rt := range cat.Terms {
-									<details class="glossary-term">
-										<summary class="glossary-term-summary">
-											<svg class="glossary-term-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-												<path d="M9 6l6 6-6 6"></path>
-											</svg>
-											<span class="glossary-term-title text-accent">{ rt.Term.Title }</span>
-											if rt.Term.ShortMeaning != "" {
-												<span class="glossary-term-meaning">— { rt.Term.ShortMeaning }</span>
-											}
-											if rt.Term.Date != "" {
-												<span class="glossary-term-date">learnt { rt.Term.Date }</span>
-											}
-										</summary>
-										<div class="glossary-term-body">
-											if strings.TrimSpace(rt.BodyHTML) != "" {
-												<div class="prose">
-													@templ.Raw(rt.BodyHTML)
-												</div>
-											}
-											if strings.TrimSpace(rt.ExampleHTML) != "" {
-												<div class="mt-3 rounded border border-border bg-surface p-4">
-													<p class="text-muted mb-2 text-xs font-semibold uppercase tracking-wide">
-														if rt.Term.Example != nil && strings.TrimSpace(rt.Term.Example.Title) != "" {
-															{ rt.Term.Example.Title }
-														} else {
-															Example
-														}
-													</p>
-													<div class="prose">
-														@templ.Raw(rt.ExampleHTML)
-													</div>
-												</div>
-											}
-										</div>
-									</details>
-								}
-							</div>
-						}
-					</section>
+					</details>
 				}
 			}
 		</div>

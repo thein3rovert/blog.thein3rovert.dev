@@ -180,23 +180,38 @@ func TestDynamicGlossaryRoute(t *testing.T) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{
-			"glossaries": [{
-				"name": "Network Glossary",
-				"updated": "2026-11-25",
-				"terms": [{
-					"title": "Access VLAN",
-					"short_meaning": "assign a port to one VLAN",
-					"full_title": "Access VLAN (switchport access vlan) | assign a port to one VLAN",
-					"category": "Networking basics",
-					"date": "2026-11-25",
-					"body": "- **What it is:** an access port belongs to one VLAN.",
-					"line": 10,
-					"example": {
-						"title": "Example",
-						"body": "switchport access vlan 20 on user ports"
-					}
-				}]
-			}]
+			"glossaries": [
+				{
+					"name": "Network Glossary",
+					"updated": "2026-11-25",
+					"terms": [{
+						"title": "Access VLAN",
+						"short_meaning": "assign a port to one VLAN",
+						"full_title": "Access VLAN (switchport access vlan) | assign a port to one VLAN",
+						"category": "Networking basics",
+						"date": "2026-11-25",
+						"body": "- **What it is:** an access port belongs to one VLAN.",
+						"line": 10,
+						"example": {
+							"title": "Example",
+							"body": "switchport access vlan 20 on user ports"
+						}
+					}]
+				},
+				{
+					"name": "Kubernetes Glossary",
+					"updated": "2026-12-01",
+					"terms": [{
+						"title": "Pod",
+						"short_meaning": "smallest deployable unit",
+						"full_title": "Pod | smallest deployable unit",
+						"category": "Workloads",
+						"date": "2026-12-01",
+						"body": "- **What it is:** one or more containers sharing a network namespace.",
+						"line": 5
+					}]
+				}
+			]
 		}`))
 	}))
 
@@ -210,7 +225,7 @@ func TestDynamicGlossaryRoute(t *testing.T) {
 		t.Fatalf("server.New: %v", err)
 	}
 
-	// Live fetch renders glossary name, category, term title, markdown strong tag, and example.
+	// Live fetch renders collapsible glossary sections with short names, categories, terms, markdown, and example.
 	rec := httptest.NewRecorder()
 	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/glossary", nil))
 	if rec.Code != http.StatusOK {
@@ -218,23 +233,38 @@ func TestDynamicGlossaryRoute(t *testing.T) {
 	}
 	body := rec.Body.String()
 	for _, want := range []string{
+		`<details class="glossary-section`,
+		`class="glossary-section-summary"`,
+		`class="glossary-section-chevron"`,
+		`class="glossary-section-body"`,
+		`class="glossary-section-count"`,
+		`class="glossary-section-updated"`,
+		`glossary-section-title">Network<`,
+		`glossary-section-title">Kubernetes<`,
+		`1 term`,
 		`<details class="glossary-term">`,
 		`class="glossary-term-summary"`,
 		`class="glossary-term-chevron"`,
 		`class="glossary-term-body"`,
-		"Network Glossary",
 		"Networking basics",
 		"Access VLAN",
 		"assign a port to one VLAN",
 		"<strong>What it is:</strong>",
 		"switchport access vlan 20 on user ports",
+		"Pod",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("GET /glossary live missing %q", want)
 		}
 	}
-	if strings.Contains(body, "<details open") {
-		t.Errorf("GET /glossary live must render terms collapsed by default (found '<details open')")
+	for _, unwanted := range []string{
+		"<details open",
+		">Kubernetes Glossary<",
+		">Network Glossary<",
+	} {
+		if strings.Contains(body, unwanted) {
+			t.Errorf("GET /glossary live must not contain %q", unwanted)
+		}
 	}
 
 	// Shut Polaris down: /glossary must still return 200 using the cached feed.
