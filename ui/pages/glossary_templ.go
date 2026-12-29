@@ -210,14 +210,14 @@ func GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, d
 								return templ_7745c5c3_Err
 							}
 							if rt.Term.ShortMeaning != "" {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<span class=\"glossary-term-meaning\">— ")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<span class=\"glossary-term-meaning\">")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 								var templ_7745c5c3_Var9 string
 								templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(rt.Term.ShortMeaning)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 99, Col: 75}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 99, Col: 71}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 								if templ_7745c5c3_Err != nil {
