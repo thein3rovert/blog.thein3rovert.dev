@@ -840,6 +840,11 @@ pre.chroma code {
 	border-top: 1px solid var(--color-border);
 }
 
+.gloss-pop-body .glossary-section-body {
+	border-top: none;
+	padding: 0;
+}
+
 .glossary-term {
 	border: 1px solid var(--color-border);
 	border-radius: 0.5rem;

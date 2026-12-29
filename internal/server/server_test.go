@@ -233,9 +233,15 @@ func TestDynamicGlossaryRoute(t *testing.T) {
 	}
 	body := rec.Body.String()
 	for _, want := range []string{
-		`<details class="glossary-section`,
+		`<details class="glossary-section mb-3">`,
 		`class="glossary-section-summary"`,
 		`class="glossary-section-chevron"`,
+		`<template class="glossary-popup-src" data-title="Network">`,
+		`<template class="glossary-popup-src" data-title="Kubernetes">`,
+		`id="gloss-pop-backdrop"`,
+		`id="gloss-pop-win"`,
+		`id="gloss-pop-close"`,
+		`closest(".glossary-section-summary")`,
 		`class="glossary-section-body"`,
 		`class="glossary-section-count"`,
 		`class="glossary-section-updated"`,

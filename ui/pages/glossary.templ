@@ -69,7 +69,7 @@ templ GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, 
 				<p class="text-muted text-sm">No published glossaries yet.</p>
 			} else {
 				for _, sec := range sections {
-					<details class="glossary-section mb-12">
+					<details class="glossary-section mb-3">
 						<summary class="glossary-section-summary">
 							<svg class="glossary-section-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M9 6l6 6-6 6"></path>
@@ -80,7 +80,8 @@ templ GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, 
 								<span class="glossary-section-updated">Updated { sec.Updated }</span>
 							}
 						</summary>
-
+					</details>
+					<template class="glossary-popup-src" data-title={ glossaryShortName(sec.GlossaryName) }>
 						<div class="glossary-section-body">
 							for _, cat := range sec.Categories {
 								<div class="mb-8">
@@ -127,10 +128,103 @@ templ GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, 
 								</div>
 							}
 						</div>
-					</details>
+					</template>
 				}
 			}
 		</div>
+		<div id="gloss-pop-backdrop" class="term-win-backdrop gloss-pop-backdrop" data-open="false" aria-hidden="true">
+			<div id="gloss-pop-win" class="term-win gloss-pop-win" role="dialog" aria-modal="true" aria-labelledby="gloss-pop-title">
+				<div id="gloss-pop-bar" class="term-win-bar gloss-pop-bar">
+					<span id="gloss-pop-title" class="term-win-path gloss-pop-title">Glossary</span>
+					<div class="term-win-actions">
+						<button id="gloss-pop-close" type="button" title="Close (Esc)">[×]</button>
+					</div>
+				</div>
+				<div id="gloss-pop-body" class="term-win-body gloss-pop-body"></div>
+			</div>
+		</div>
+		<script>
+			(function () {
+				var backdrop = document.getElementById("gloss-pop-backdrop");
+				var win = document.getElementById("gloss-pop-win");
+				var bar = document.getElementById("gloss-pop-bar");
+				var titleEl = document.getElementById("gloss-pop-title");
+				var closeBtn = document.getElementById("gloss-pop-close");
+				var bodyEl = document.getElementById("gloss-pop-body");
+				if (!backdrop || !win || !bodyEl) return;
+
+				var openerEl = null;
+				var tx = 0, ty = 0;
+
+				function resetPos() {
+					tx = 0; ty = 0;
+					win.style.setProperty("--win-x", "0px");
+					win.style.setProperty("--win-y", "0px");
+				}
+
+				function openPopup(summaryEl, tpl) {
+					resetPos();
+					openerEl = summaryEl;
+					if (titleEl) titleEl.textContent = tpl.dataset.title || "Glossary";
+					bodyEl.innerHTML = "";
+					bodyEl.appendChild(document.importNode(tpl.content, true));
+					backdrop.dataset.open = "true";
+					backdrop.setAttribute("aria-hidden", "false");
+					document.body.style.overflow = "hidden";
+					bodyEl.scrollTop = 0;
+					if (closeBtn) closeBtn.focus();
+				}
+
+				function closePopup() {
+					backdrop.dataset.open = "false";
+					backdrop.setAttribute("aria-hidden", "true");
+					document.body.style.overflow = "";
+					bodyEl.innerHTML = "";
+					if (openerEl && openerEl.focus) openerEl.focus();
+					openerEl = null;
+				}
+
+				document.addEventListener("click", function (e) {
+					if (backdrop.dataset.open === "true") return;
+					var summary = e.target.closest && e.target.closest(".glossary-section-summary");
+					if (!summary) return;
+					var details = summary.closest("details.glossary-section");
+					var tpl = details && details.nextElementSibling;
+					if (!tpl || !tpl.matches("template.glossary-popup-src")) return;
+					e.preventDefault();
+					openPopup(summary, tpl);
+				});
+
+				if (closeBtn) closeBtn.addEventListener("click", closePopup);
+				backdrop.addEventListener("click", function (e) {
+					if (e.target === backdrop) closePopup();
+				});
+				document.addEventListener("keydown", function (e) {
+					if (e.key === "Escape" && backdrop.dataset.open === "true") closePopup();
+				});
+
+				// Drag by title bar
+				var dragging = false, sx = 0, sy = 0, bx = 0, by = 0;
+				if (bar) {
+					bar.addEventListener("pointerdown", function (e) {
+						if (e.target.closest("a, button")) return;
+						dragging = true;
+						sx = e.clientX; sy = e.clientY;
+						bx = tx; by = ty;
+						bar.setPointerCapture(e.pointerId);
+					});
+					bar.addEventListener("pointermove", function (e) {
+						if (!dragging) return;
+						tx = bx + (e.clientX - sx);
+						ty = by + (e.clientY - sy);
+						win.style.setProperty("--win-x", tx + "px");
+						win.style.setProperty("--win-y", ty + "px");
+					});
+					bar.addEventListener("pointerup", function () { dragging = false; });
+					bar.addEventListener("pointercancel", function () { dragging = false; });
+				}
+			})();
+		</script>
 		if hasMermaid {
 			@mermaidLoader()
 		}
