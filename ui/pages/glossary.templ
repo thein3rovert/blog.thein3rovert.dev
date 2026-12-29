@@ -62,36 +62,41 @@ templ GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, 
 									<h3 class="mb-4 text-lg font-semibold" style="color: var(--color-h3)">{ cat.Name }</h3>
 								}
 								for _, rt := range cat.Terms {
-									<article class="now-entry">
-										<div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-											<h4 class="text-base font-semibold text-accent">{ rt.Term.Title }</h4>
+									<details class="glossary-term">
+										<summary class="glossary-term-summary">
+											<svg class="glossary-term-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+												<path d="M9 6l6 6-6 6"></path>
+											</svg>
+											<span class="glossary-term-title text-accent">{ rt.Term.Title }</span>
+											if rt.Term.ShortMeaning != "" {
+												<span class="glossary-term-meaning">— { rt.Term.ShortMeaning }</span>
+											}
 											if rt.Term.Date != "" {
-												<span class="text-muted text-xs">learnt { rt.Term.Date }</span>
+												<span class="glossary-term-date">learnt { rt.Term.Date }</span>
+											}
+										</summary>
+										<div class="glossary-term-body">
+											if strings.TrimSpace(rt.BodyHTML) != "" {
+												<div class="prose">
+													@templ.Raw(rt.BodyHTML)
+												</div>
+											}
+											if strings.TrimSpace(rt.ExampleHTML) != "" {
+												<div class="mt-3 rounded border border-border bg-surface p-4">
+													<p class="text-muted mb-2 text-xs font-semibold uppercase tracking-wide">
+														if rt.Term.Example != nil && strings.TrimSpace(rt.Term.Example.Title) != "" {
+															{ rt.Term.Example.Title }
+														} else {
+															Example
+														}
+													</p>
+													<div class="prose">
+														@templ.Raw(rt.ExampleHTML)
+													</div>
+												</div>
 											}
 										</div>
-										if rt.Term.ShortMeaning != "" {
-											<p class="text-muted mb-3 text-sm italic">{ rt.Term.ShortMeaning }</p>
-										}
-										if strings.TrimSpace(rt.BodyHTML) != "" {
-											<div class="prose">
-												@templ.Raw(rt.BodyHTML)
-											</div>
-										}
-										if strings.TrimSpace(rt.ExampleHTML) != "" {
-											<div class="mt-3 rounded border border-border bg-surface p-4">
-												<p class="text-muted mb-2 text-xs font-semibold uppercase tracking-wide">
-													if rt.Term.Example != nil && strings.TrimSpace(rt.Term.Example.Title) != "" {
-														{ rt.Term.Example.Title }
-													} else {
-														Example
-													}
-												</p>
-												<div class="prose">
-													@templ.Raw(rt.ExampleHTML)
-												</div>
-											</div>
-										}
-									</article>
+									</details>
 								}
 							</div>
 						}

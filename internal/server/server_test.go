@@ -218,6 +218,10 @@ func TestDynamicGlossaryRoute(t *testing.T) {
 	}
 	body := rec.Body.String()
 	for _, want := range []string{
+		`<details class="glossary-term">`,
+		`class="glossary-term-summary"`,
+		`class="glossary-term-chevron"`,
+		`class="glossary-term-body"`,
 		"Network Glossary",
 		"Networking basics",
 		"Access VLAN",
@@ -228,6 +232,9 @@ func TestDynamicGlossaryRoute(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("GET /glossary live missing %q", want)
 		}
+	}
+	if strings.Contains(body, "<details open") {
+		t.Errorf("GET /glossary live must render terms collapsed by default (found '<details open')")
 	}
 
 	// Shut Polaris down: /glossary must still return 200 using the cached feed.
