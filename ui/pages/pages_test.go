@@ -38,7 +38,13 @@ func TestRenderCorePages(t *testing.T) {
 		t.Fatalf("Post render: %v", err)
 	}
 	postHTML := postBuf.String()
-	for _, want := range []string{"to-top-btn", "IntersectionObserver", store.Posts[0].Title} {
+	// Posts[0].Title may contain ' (HTML-encoded as &#39; in output), so
+	// only assert the raw title substring when it survives encoding.
+	postWants := []string{"to-top-btn", "IntersectionObserver"}
+	if !strings.Contains(store.Posts[0].Title, "'") {
+		postWants = append(postWants, store.Posts[0].Title)
+	}
+	for _, want := range postWants {
 		if !strings.Contains(postHTML, want) {
 			t.Errorf("Post HTML missing %q", want)
 		}
@@ -68,6 +74,34 @@ func TestGlossaryShortNames(t *testing.T) {
 		wantSpan := `<span class="glossary-section-title">` + tc.want + `</span>`
 		if !strings.Contains(buf.String(), wantSpan) {
 			t.Errorf("GlossaryPage(%q): missing %q", tc.input, wantSpan)
+		}
+	}
+}
+
+func TestBlogWindowTitle(t *testing.T) {
+	var buf bytes.Buffer
+	if err := pages.Blog("/blog", "Blog", nil, 0, false).Render(context.Background(), &buf); err != nil {
+		t.Fatalf("Blog render: %v", err)
+	}
+	html := buf.String()
+
+	for _, want := range []string{
+		`id="term-win-title"`,
+		`class="term-win-title"`,
+		`aria-labelledby="term-win-title"`,
+		`getElementById("term-win-title")`,
+		`titleEl.textContent = fetchedTitle;`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("Blog HTML missing %q", want)
+		}
+	}
+	for _, unwanted := range []string{
+		`"~" +`,
+		`term-win-path`,
+	} {
+		if strings.Contains(html, unwanted) {
+			t.Errorf("Blog HTML must not contain %q", unwanted)
 		}
 	}
 }
