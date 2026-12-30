@@ -188,7 +188,12 @@ func TestDynamicGlossaryRoute(t *testing.T) {
 						"full_title": "Access VLAN (switchport access vlan) | assign a port to one VLAN",
 						"category": "Networking basics",
 						"date": "2026-11-25",
-						"body": "- **What it is:** an access port belongs to one VLAN.",
+						"also": ["switchport access vlan"],
+						"related": [
+							{"label": "Pod", "anchor": "pod"},
+							{"label": "Unpublished Secret", "anchor": "unpublished-secret"}
+						],
+						"body": "- **What it is:** an access port belongs to one VLAN.\n- **Related concepts:** [Pod](#pod), [Unpublished Secret](#unpublished-secret)",
 						"line": 10,
 						"example": {
 							"title": "Example",
@@ -246,7 +251,12 @@ func TestDynamicGlossaryRoute(t *testing.T) {
 		`glossary-section-title">Network<`,
 		`glossary-section-title">Kubernetes<`,
 		`1 term`,
-		`<details class="glossary-term">`,
+		`<details class="glossary-term" id="term-access-vlan">`,
+		`<details class="glossary-term" id="term-pod">`,
+		`<button type="button" class="glossary-pill" data-target="term-pod" data-slug="pod" data-section="Kubernetes">Pod</button>`,
+		`<span class="glossary-pill is-missing" aria-disabled="true">Unpublished Secret</span>`,
+		`<template class="gloss-rel-src" data-slug="pod">`,
+		`id="gloss-rel-preview"`,
 		`class="glossary-term-summary"`,
 		`class="glossary-term-chevron"`,
 		`class="glossary-term-body"`,
@@ -265,6 +275,8 @@ func TestDynamicGlossaryRoute(t *testing.T) {
 		"<details open",
 		">Kubernetes Glossary<",
 		">Network Glossary<",
+		"<strong>Related concepts:</strong>",
+		`data-slug="unpublished-secret"`,
 	} {
 		if strings.Contains(body, unwanted) {
 			t.Errorf("GET /glossary live must not contain %q", unwanted)

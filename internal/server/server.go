@@ -294,7 +294,30 @@ func (s *Server) getOGImage(p *content.Post) ([]byte, error) {
 	return data, nil
 }
 
+type resolvedGlossaryTarget struct {
+	targetID     string
+	sectionTitle string
+}
+
 func buildGlossarySections(glossaries []clients.Glossary) ([]pages.GlossarySection, bool) {
+	// Lookup map keyed by term anchor slug; first published occurrence wins on duplicates.
+	slugMap := make(map[string]resolvedGlossaryTarget)
+	for _, g := range glossaries {
+		secTitle := pages.GlossaryShortName(g.Name)
+		for _, term := range g.Terms {
+			slug := glossarySlug(term.Title)
+			if slug == "" {
+				continue
+			}
+			if _, exists := slugMap[slug]; !exists {
+				slugMap[slug] = resolvedGlossaryTarget{
+					targetID:     "term-" + slug,
+					sectionTitle: secTitle,
+				}
+			}
+		}
+	}
+
 	sections := make([]pages.GlossarySection, 0, len(glossaries))
 	hasMermaid := false
 
@@ -303,7 +326,8 @@ func buildGlossarySections(glossaries []clients.Glossary) ([]pages.GlossarySecti
 		var categories []pages.GlossaryCategoryGroup
 
 		for _, term := range g.Terms {
-			bodyHTML, bodyMermaid := render.RenderNowMarkdown(term.Body)
+			cleanedBody := stripRelatedBullet(term.Body)
+			bodyHTML, bodyMermaid := render.RenderNowMarkdown(cleanedBody)
 			termMermaid := bodyMermaid
 			exampleHTML := ""
 			if term.Example != nil && strings.TrimSpace(term.Example.Body) != "" {
@@ -317,8 +341,31 @@ func buildGlossarySections(glossaries []clients.Glossary) ([]pages.GlossarySecti
 				hasMermaid = true
 			}
 
+			slug := glossarySlug(term.Title)
+			termID := ""
+			if slug != "" {
+				termID = "term-" + slug
+			}
+
+			var related []pages.RenderedRelated
+			for _, link := range term.Related {
+				anchorKey := strings.ToLower(strings.TrimSpace(link.Anchor))
+				target, ok := slugMap[anchorKey]
+				related = append(related, pages.RenderedRelated{
+					Label:        link.Label,
+					Anchor:       anchorKey,
+					Resolved:     ok,
+					TargetID:     target.targetID,
+					SectionTitle: target.sectionTitle,
+				})
+			}
+
 			rt := pages.RenderedGlossaryTerm{
 				Term:        term,
+				TermID:      termID,
+				Slug:        slug,
+				PreviewText: computeGlossaryPreviewText(term),
+				Related:     related,
 				BodyHTML:    bodyHTML,
 				ExampleHTML: exampleHTML,
 				HasMermaid:  termMermaid,
@@ -343,6 +390,67 @@ func buildGlossarySections(glossaries []clients.Glossary) ([]pages.GlossarySecti
 	}
 
 	return sections, hasMermaid
+}
+
+// glossarySlug matches the Rust/Polaris anchor slug rule: lowercase, spaces to '-',
+// keep ASCII [a-z0-9-_], drop other characters.
+func glossarySlug(title string) string {
+	var b strings.Builder
+	for _, ch := range strings.ToLower(strings.TrimSpace(title)) {
+		switch {
+		case (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_':
+			b.WriteRune(ch)
+		case ch == ' ':
+			b.WriteByte('-')
+		}
+	}
+	return b.String()
+}
+
+func stripRelatedBullet(body string) string {
+	lines := strings.Split(body, "\n")
+	kept := make([]string, 0, len(lines))
+	inFence := false
+	for _, line := range lines {
+		trimmed := strings.TrimLeft(line, " \t")
+		if strings.HasPrefix(trimmed, "```") {
+			inFence = !inFence
+			kept = append(kept, line)
+			continue
+		}
+		if !inFence && strings.HasPrefix(trimmed, "- **Related concepts:**") {
+			continue
+		}
+		kept = append(kept, line)
+	}
+	return strings.Join(kept, "\n")
+}
+
+func computeGlossaryPreviewText(term clients.GlossaryTerm) string {
+	raw := strings.TrimSpace(term.ShortMeaning)
+	if raw == "" {
+		for _, line := range strings.Split(term.Body, "\n") {
+			trimmed := strings.TrimSpace(line)
+			if trimmed == "" || strings.HasPrefix(trimmed, "```") {
+				continue
+			}
+			trimmed = strings.TrimPrefix(trimmed, "- **What it is:**")
+			trimmed = strings.TrimPrefix(trimmed, "**What it is:**")
+			trimmed = strings.TrimPrefix(trimmed, "- ")
+			raw = strings.TrimSpace(trimmed)
+			break
+		}
+	}
+	if raw == "" {
+		return ""
+	}
+	replacer := strings.NewReplacer("**", "", "`", "")
+	cleaned := strings.TrimSpace(replacer.Replace(raw))
+	runes := []rune(cleaned)
+	if len(runes) > 240 {
+		return strings.TrimSpace(string(runes[:239])) + "…"
+	}
+	return cleaned
 }
 
 func pageHandler(p routes.Page, dev bool) http.HandlerFunc {

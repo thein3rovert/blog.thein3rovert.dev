@@ -908,3 +908,75 @@ pre.chroma code {
 .glossary-term-body {
 	padding: 0 0.9rem 0.9rem;
 }
+
+.glossary-term.is-target {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+.glossary-related {
+	margin-top: 0.75rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	align-items: center;
+}
+
+.glossary-related-label {
+	color: var(--color-muted);
+	font-size: 0.8rem;
+	font-weight: 600;
+}
+
+.glossary-pill {
+	border: 1px solid var(--color-accent);
+	color: var(--color-accent);
+	border-radius: 999px;
+	padding: 0.1rem 0.6rem;
+	font-size: 0.85rem;
+	background: transparent;
+	cursor: pointer;
+}
+
+.glossary-pill:hover,
+.glossary-pill:focus-visible {
+	background: var(--color-accent);
+	color: var(--color-global-bg);
+}
+
+.glossary-pill.is-missing {
+	border-style: dashed;
+	border-color: var(--color-border);
+	color: var(--color-muted);
+	cursor: default;
+	background: transparent;
+}
+
+.gloss-rel-preview {
+	position: fixed;
+	z-index: 70;
+	width: 300px;
+	max-width: 90vw;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: 0.5rem;
+	padding: 0.7rem 0.85rem;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+	pointer-events: none;
+}
+
+.gloss-rel-preview-title {
+	font-weight: 600;
+	color: var(--color-accent);
+	margin-bottom: 0.25rem;
+}
+
+.gloss-rel-preview-also {
+	color: var(--color-muted);
+	font-size: 0.8rem;
+	margin-bottom: 0.35rem;
+}
+
+.gloss-rel-preview-body {
+	font-size: 0.9rem;
+}

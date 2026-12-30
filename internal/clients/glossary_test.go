@@ -37,6 +37,8 @@ func TestGlossaryClientFetchAndCachedFallback(t *testing.T) {
 					"full_title": "Access VLAN (switchport access vlan) | assign a port to one VLAN",
 					"category": "Networking basics",
 					"date": "2026-11-25",
+					"also": ["switchport access vlan"],
+					"related": [{"label": "Port", "anchor": "port"}],
 					"body": "- **What it is:** an access port belongs to one VLAN.",
 					"line": 10,
 					"example": {
@@ -62,6 +64,12 @@ func TestGlossaryClientFetchAndCachedFallback(t *testing.T) {
 	term := feed.Glossaries[0].Terms[0]
 	if term.Title != "Access VLAN" || term.Example == nil || term.Example.Title != "Example" {
 		t.Fatalf("unexpected term: %+v", term)
+	}
+	if len(term.Also) != 1 || term.Also[0] != "switchport access vlan" {
+		t.Fatalf("unexpected also: %+v", term.Also)
+	}
+	if len(term.Related) != 1 || term.Related[0] != (clients.RelatedLink{Label: "Port", Anchor: "port"}) {
+		t.Fatalf("unexpected related: %+v", term.Related)
 	}
 
 	// Shut down server: second fetch should return the cached feed with stale=true.

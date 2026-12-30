@@ -17,6 +17,12 @@ type GlossaryExample struct {
 	Body  string `json:"body"`
 }
 
+// RelatedLink is a markdown anchor reference to another glossary term.
+type RelatedLink struct {
+	Label  string `json:"label"`
+	Anchor string `json:"anchor"`
+}
+
 // GlossaryTerm is one parsed term entry returned by Polaris GET /api/glossary.
 type GlossaryTerm struct {
 	Title        string           `json:"title"`
@@ -24,6 +30,8 @@ type GlossaryTerm struct {
 	FullTitle    string           `json:"full_title"`
 	Category     string           `json:"category"`
 	Date         string           `json:"date"`
+	Also         []string         `json:"also"`
+	Related      []RelatedLink    `json:"related"`
 	Body         string           `json:"body"`
 	Line         int              `json:"line"`
 	Example      *GlossaryExample `json:"example,omitempty"`
@@ -31,9 +39,13 @@ type GlossaryTerm struct {
 
 // Glossary is one published glossary file returned by Polaris GET /api/glossary.
 type Glossary struct {
-	Name    string         `json:"name"`
-	Updated string         `json:"updated"`
-	Terms   []GlossaryTerm `json:"terms"`
+	Name        string         `json:"name"`
+	Title       string         `json:"title"`
+	Description string         `json:"description"`
+	Date        string         `json:"date"`
+	Updated     string         `json:"updated"`
+	Status      string         `json:"status"`
+	Terms       []GlossaryTerm `json:"terms"`
 }
 
 // GlossaryFeed is the top-level JSON payload from Polaris GET /api/glossary.
