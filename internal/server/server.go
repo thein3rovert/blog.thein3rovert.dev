@@ -26,32 +26,35 @@ import (
 )
 
 type Options struct {
-	Dev       bool
-	Static    fs.FS
-	Content   fs.FS
-	NowAPIURL string
+	Dev            bool
+	Static         fs.FS
+	Content        fs.FS
+	NowAPIURL      string
+	GlossaryAPIURL string
 }
 
 type Server struct {
-	opts      Options
-	hub       *hub
-	md        *render.Renderer
-	nowClient *clients.NowClient
-	nowProxy  *httputil.ReverseProxy
-	mu        sync.Mutex
-	store     *content.Store
-	router    http.Handler
-	ogMu      sync.RWMutex
-	ogCache   map[string][]byte
+	opts           Options
+	hub            *hub
+	md             *render.Renderer
+	nowClient      *clients.NowClient
+	glossaryClient *clients.GlossaryClient
+	nowProxy       *httputil.ReverseProxy
+	mu             sync.Mutex
+	store          *content.Store
+	router         http.Handler
+	ogMu           sync.RWMutex
+	ogCache        map[string][]byte
 }
 
 func New(opts Options) (*Server, error) {
 	s := &Server{
-		opts:      opts,
-		hub:       newHub(),
-		md:        site.NewRenderer(),
-		nowClient: clients.NewNowClient(opts.NowAPIURL),
-		ogCache:   make(map[string][]byte),
+		opts:           opts,
+		hub:            newHub(),
+		md:             site.NewRenderer(),
+		nowClient:      clients.NewNowClient(opts.NowAPIURL),
+		glossaryClient: clients.NewGlossaryClient(opts.GlossaryAPIURL),
+		ogCache:        make(map[string][]byte),
 	}
 	if s.nowClient != nil {
 		if target, err := url.Parse(s.nowClient.BaseURL()); err == nil {
@@ -139,13 +142,6 @@ func (s *Server) buildRouter(store *content.Store) chi.Router {
 	r.Get("/robots.txt", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = w.Write(feed.RobotsTxt())
-	})
-
-	r.Get("/search", func(w http.ResponseWriter, r *http.Request) {
-		q := strings.TrimSpace(r.URL.Query().Get("q"))
-		results := store.Search(q)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = pages.Search(q, results, store.TotalWordCount(), s.opts.Dev).Render(r.Context(), w)
 	})
 
 	r.Get("/og-image/*", func(w http.ResponseWriter, r *http.Request) {
@@ -252,6 +248,20 @@ func (s *Server) buildRouter(store *content.Store) chi.Router {
 		})
 	}
 
+	r.Get("/glossary", func(w http.ResponseWriter, r *http.Request) {
+		var sections []pages.GlossarySection
+		hasMermaid := false
+
+		if s.glossaryClient != nil {
+			if feed, _, err := s.glossaryClient.FetchGlossaries(r.Context()); err == nil && feed != nil {
+				sections, hasMermaid = buildGlossarySections(feed.Glossaries)
+			}
+		}
+
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_ = pages.GlossaryPage(sections, hasMermaid, store.TotalWordCount(), s.opts.Dev).Render(r.Context(), w)
+	})
+
 	if s.opts.Dev {
 		r.Get("/__dev/events", s.hub.serve)
 	}
@@ -282,6 +292,165 @@ func (s *Server) getOGImage(p *content.Post) ([]byte, error) {
 		s.ogMu.Unlock()
 	}
 	return data, nil
+}
+
+type resolvedGlossaryTarget struct {
+	targetID     string
+	sectionTitle string
+}
+
+func buildGlossarySections(glossaries []clients.Glossary) ([]pages.GlossarySection, bool) {
+	// Lookup map keyed by term anchor slug; first published occurrence wins on duplicates.
+	slugMap := make(map[string]resolvedGlossaryTarget)
+	for _, g := range glossaries {
+		secTitle := pages.GlossaryShortName(g.Name)
+		for _, term := range g.Terms {
+			slug := glossarySlug(term.Title)
+			if slug == "" {
+				continue
+			}
+			if _, exists := slugMap[slug]; !exists {
+				slugMap[slug] = resolvedGlossaryTarget{
+					targetID:     "term-" + slug,
+					sectionTitle: secTitle,
+				}
+			}
+		}
+	}
+
+	sections := make([]pages.GlossarySection, 0, len(glossaries))
+	hasMermaid := false
+
+	for _, g := range glossaries {
+		catIndex := make(map[string]int)
+		var categories []pages.GlossaryCategoryGroup
+
+		for _, term := range g.Terms {
+			cleanedBody := stripRelatedBullet(term.Body)
+			bodyHTML, bodyMermaid := render.RenderNowMarkdown(cleanedBody)
+			termMermaid := bodyMermaid
+			exampleHTML := ""
+			if term.Example != nil && strings.TrimSpace(term.Example.Body) != "" {
+				var exMermaid bool
+				exampleHTML, exMermaid = render.RenderNowMarkdown(term.Example.Body)
+				if exMermaid {
+					termMermaid = true
+				}
+			}
+			if termMermaid {
+				hasMermaid = true
+			}
+
+			slug := glossarySlug(term.Title)
+			termID := ""
+			if slug != "" {
+				termID = "term-" + slug
+			}
+
+			var related []pages.RenderedRelated
+			for _, link := range term.Related {
+				anchorKey := strings.ToLower(strings.TrimSpace(link.Anchor))
+				target, ok := slugMap[anchorKey]
+				related = append(related, pages.RenderedRelated{
+					Label:        link.Label,
+					Anchor:       anchorKey,
+					Resolved:     ok,
+					TargetID:     target.targetID,
+					SectionTitle: target.sectionTitle,
+				})
+			}
+
+			rt := pages.RenderedGlossaryTerm{
+				Term:        term,
+				TermID:      termID,
+				Slug:        slug,
+				PreviewText: computeGlossaryPreviewText(term),
+				Related:     related,
+				BodyHTML:    bodyHTML,
+				ExampleHTML: exampleHTML,
+				HasMermaid:  termMermaid,
+			}
+
+			idx, ok := catIndex[term.Category]
+			if !ok {
+				idx = len(categories)
+				catIndex[term.Category] = idx
+				categories = append(categories, pages.GlossaryCategoryGroup{
+					Name: term.Category,
+				})
+			}
+			categories[idx].Terms = append(categories[idx].Terms, rt)
+		}
+
+		sections = append(sections, pages.GlossarySection{
+			GlossaryName: g.Name,
+			Updated:      g.Updated,
+			Categories:   categories,
+		})
+	}
+
+	return sections, hasMermaid
+}
+
+// glossarySlug matches the Rust/Polaris anchor slug rule: lowercase, spaces to '-',
+// keep ASCII [a-z0-9-_], drop other characters.
+func glossarySlug(title string) string {
+	var b strings.Builder
+	for _, ch := range strings.ToLower(strings.TrimSpace(title)) {
+		switch {
+		case (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_':
+			b.WriteRune(ch)
+		case ch == ' ':
+			b.WriteByte('-')
+		}
+	}
+	return b.String()
+}
+
+func stripRelatedBullet(body string) string {
+	lines := strings.Split(body, "\n")
+	kept := make([]string, 0, len(lines))
+	inFence := false
+	for _, line := range lines {
+		trimmed := strings.TrimLeft(line, " \t")
+		if strings.HasPrefix(trimmed, "```") {
+			inFence = !inFence
+			kept = append(kept, line)
+			continue
+		}
+		if !inFence && strings.HasPrefix(trimmed, "- **Related concepts:**") {
+			continue
+		}
+		kept = append(kept, line)
+	}
+	return strings.Join(kept, "\n")
+}
+
+func computeGlossaryPreviewText(term clients.GlossaryTerm) string {
+	raw := strings.TrimSpace(term.ShortMeaning)
+	if raw == "" {
+		for _, line := range strings.Split(term.Body, "\n") {
+			trimmed := strings.TrimSpace(line)
+			if trimmed == "" || strings.HasPrefix(trimmed, "```") {
+				continue
+			}
+			trimmed = strings.TrimPrefix(trimmed, "- **What it is:**")
+			trimmed = strings.TrimPrefix(trimmed, "**What it is:**")
+			trimmed = strings.TrimPrefix(trimmed, "- ")
+			raw = strings.TrimSpace(trimmed)
+			break
+		}
+	}
+	if raw == "" {
+		return ""
+	}
+	replacer := strings.NewReplacer("**", "", "`", "")
+	cleaned := strings.TrimSpace(replacer.Replace(raw))
+	runes := []rune(cleaned)
+	if len(runes) > 240 {
+		return strings.TrimSpace(string(runes[:239])) + "…"
+	}
+	return cleaned
 }
 
 func pageHandler(p routes.Page, dev bool) http.HandlerFunc {

@@ -44,3 +44,30 @@ func TestRenderCorePages(t *testing.T) {
 		}
 	}
 }
+
+func TestGlossaryShortNames(t *testing.T) {
+	cases := []struct {
+		input string
+		want  string
+	}{
+		{"Kubernetes Glossary", "Kubernetes"},
+		{"Network Glossary", "Network"},
+		{"Glossary", "Glossary"},
+		{"Field Notes", "Field Notes"},
+		{"  Spaced Glossary  ", "Spaced"},
+	}
+
+	for _, tc := range cases {
+		var buf bytes.Buffer
+		sections := []pages.GlossarySection{
+			{GlossaryName: tc.input},
+		}
+		if err := pages.GlossaryPage(sections, false, 0, false).Render(context.Background(), &buf); err != nil {
+			t.Fatalf("GlossaryPage(%q) render: %v", tc.input, err)
+		}
+		wantSpan := `<span class="glossary-section-title">` + tc.want + `</span>`
+		if !strings.Contains(buf.String(), wantSpan) {
+			t.Errorf("GlossaryPage(%q): missing %q", tc.input, wantSpan)
+		}
+	}
+}

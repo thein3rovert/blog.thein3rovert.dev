@@ -47,10 +47,6 @@ func TestServerRoutes(t *testing.T) {
 		{"/css/chroma.css", ".chroma"},
 		{"/css/site.css", "IoskeleyMono"},
 		{"/blog-images/clan.png", ""},
-		{"/search", "Search"},
-		{"/search?q=nixos", "results for"},
-		{"/search?q=terraform", "Vault"},
-		{"/search?q=no-such-term-xyz-999", "No matching posts found"},
 		{"/healthz", "ok"},
 	}
 
@@ -81,15 +77,17 @@ func TestServerRoutes(t *testing.T) {
 		t.Errorf("GET /og-image/nixos/agent-as-code.png: response is not a valid PNG")
 	}
 
-	// Unknown route must return HTTP 404 with custom 404 page.
-	req := httptest.NewRequest(http.MethodGet, "/does-not-exist", nil)
-	rec := httptest.NewRecorder()
-	srv.ServeHTTP(rec, req)
-	if rec.Code != http.StatusNotFound {
-		t.Errorf("GET /does-not-exist: status %d, want 404", rec.Code)
-	}
-	if !strings.Contains(rec.Body.String(), "404 | Oops something went wrong") {
-		t.Errorf("GET /does-not-exist: expected 404 template body")
+	// Unknown routes (including removed search routes) must return HTTP 404 with custom 404 page.
+	for _, notFoundPath := range []string{"/does-not-exist", "/search", "/search?q=nixos"} {
+		req := httptest.NewRequest(http.MethodGet, notFoundPath, nil)
+		rec := httptest.NewRecorder()
+		srv.ServeHTTP(rec, req)
+		if rec.Code != http.StatusNotFound {
+			t.Errorf("GET %s: status %d, want 404", notFoundPath, rec.Code)
+		}
+		if !strings.Contains(rec.Body.String(), "404 | Oops something went wrong") {
+			t.Errorf("GET %s: expected 404 template body", notFoundPath)
+		}
 	}
 }
 
@@ -169,5 +167,130 @@ func TestDynamicNowRoutes(t *testing.T) {
 	srv.ServeHTTP(missRec, httptest.NewRequest(http.MethodGet, "/now/does-not-exist", nil))
 	if missRec.Code != http.StatusNotFound {
 		t.Fatalf("GET /now/does-not-exist: status %d, want 404", missRec.Code)
+	}
+}
+
+func TestDynamicGlossaryRoute(t *testing.T) {
+	polaris := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/glossary" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{
+			"glossaries": [
+				{
+					"name": "Network Glossary",
+					"updated": "2026-11-25",
+					"terms": [{
+						"title": "Access VLAN",
+						"short_meaning": "assign a port to one VLAN",
+						"full_title": "Access VLAN (switchport access vlan) | assign a port to one VLAN",
+						"category": "Networking basics",
+						"date": "2026-11-25",
+						"also": ["switchport access vlan"],
+						"related": [
+							{"label": "Pod", "anchor": "pod"},
+							{"label": "Unpublished Secret", "anchor": "unpublished-secret"}
+						],
+						"body": "- **What it is:** an access port belongs to one VLAN.\n- **Related concepts:** [Pod](#pod), [Unpublished Secret](#unpublished-secret)",
+						"line": 10,
+						"example": {
+							"title": "Example",
+							"body": "switchport access vlan 20 on user ports"
+						}
+					}]
+				},
+				{
+					"name": "Kubernetes Glossary",
+					"updated": "2026-12-01",
+					"terms": [{
+						"title": "Pod",
+						"short_meaning": "smallest deployable unit",
+						"full_title": "Pod | smallest deployable unit",
+						"category": "Workloads",
+						"date": "2026-12-01",
+						"body": "- **What it is:** one or more containers sharing a network namespace.",
+						"line": 5
+					}]
+				}
+			]
+		}`))
+	}))
+
+	srv, err := server.New(server.Options{
+		Dev:            false,
+		Static:         assets.Static(),
+		Content:        content.Embedded(),
+		GlossaryAPIURL: polaris.URL,
+	})
+	if err != nil {
+		t.Fatalf("server.New: %v", err)
+	}
+
+	// Live fetch renders collapsible glossary sections with short names, categories, terms, markdown, and example.
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/glossary", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /glossary live: status %d, want 200", rec.Code)
+	}
+	body := rec.Body.String()
+	for _, want := range []string{
+		`<details class="glossary-section mb-3">`,
+		`class="glossary-section-summary"`,
+		`class="glossary-section-chevron"`,
+		`<template class="glossary-popup-src" data-title="Network">`,
+		`<template class="glossary-popup-src" data-title="Kubernetes">`,
+		`id="gloss-pop-backdrop"`,
+		`id="gloss-pop-win"`,
+		`id="gloss-pop-close"`,
+		`closest(".glossary-section-summary")`,
+		`class="glossary-section-body"`,
+		`class="glossary-section-count"`,
+		`class="glossary-section-updated"`,
+		`glossary-section-title">Network<`,
+		`glossary-section-title">Kubernetes<`,
+		`1 term`,
+		`<details class="glossary-term" id="term-access-vlan">`,
+		`<details class="glossary-term" id="term-pod">`,
+		`<button type="button" class="glossary-pill" data-target="term-pod" data-slug="pod" data-section="Kubernetes">Pod</button>`,
+		`<span class="glossary-pill is-missing" aria-disabled="true">Unpublished Secret</span>`,
+		`<template class="gloss-rel-src" data-slug="pod">`,
+		`id="gloss-rel-preview"`,
+		`class="glossary-term-summary"`,
+		`class="glossary-term-chevron"`,
+		`class="glossary-term-body"`,
+		"Networking basics",
+		"Access VLAN",
+		"assign a port to one VLAN",
+		"<strong>What it is:</strong>",
+		"switchport access vlan 20 on user ports",
+		"Pod",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("GET /glossary live missing %q", want)
+		}
+	}
+	for _, unwanted := range []string{
+		"<details open",
+		">Kubernetes Glossary<",
+		">Network Glossary<",
+		"<strong>Related concepts:</strong>",
+		`data-slug="unpublished-secret"`,
+	} {
+		if strings.Contains(body, unwanted) {
+			t.Errorf("GET /glossary live must not contain %q", unwanted)
+		}
+	}
+
+	// Shut Polaris down: /glossary must still return 200 using the cached feed.
+	polaris.Close()
+	cachedRec := httptest.NewRecorder()
+	srv.ServeHTTP(cachedRec, httptest.NewRequest(http.MethodGet, "/glossary", nil))
+	if cachedRec.Code != http.StatusOK {
+		t.Fatalf("GET /glossary cached: status %d, want 200", cachedRec.Code)
+	}
+	if !strings.Contains(cachedRec.Body.String(), "Access VLAN") {
+		t.Errorf("GET /glossary cached missing Access VLAN")
 	}
 }
