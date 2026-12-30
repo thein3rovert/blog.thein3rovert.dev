@@ -18,8 +18,8 @@ func TestLoadEmbeddedContent(t *testing.T) {
 		t.Fatalf("Load embedded content: %v", err)
 	}
 
-	if got := len(store.Posts); got != 26 {
-		t.Fatalf("expected 26 posts, got %d", got)
+	if got := len(store.Posts); got != 27 {
+		t.Fatalf("expected 27 posts, got %d", got)
 	}
 	if _, ok := store.PageBySlug["now"]; !ok {
 		t.Errorf("expected embedded page 'now'")

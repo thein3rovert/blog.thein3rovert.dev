@@ -18,9 +18,9 @@ templ Blog(routePath, title string, posts []content.Post, totalWords int, dev bo
 	) {
 		@components.TerminalListing(posts)
 		<div id="term-win-backdrop" class="term-win-backdrop" data-open="false" aria-hidden="true">
-			<div id="term-win" class="term-win" role="dialog" aria-modal="true" aria-labelledby="term-win-path">
+			<div id="term-win" class="term-win" role="dialog" aria-modal="true" aria-labelledby="term-win-title">
 				<div id="term-win-bar" class="term-win-bar">
-					<span id="term-win-path" class="term-win-path">~/posts</span>
+					<span id="term-win-title" class="term-win-title"></span>
 					<div class="term-win-actions">
 						<a id="term-win-full" href="#" class="no-highlight" title="Open full page">[full]</a>
 						<button id="term-win-close" type="button" title="Close (Esc)">[×]</button>
@@ -34,7 +34,7 @@ templ Blog(routePath, title string, posts []content.Post, totalWords int, dev bo
 				var backdrop = document.getElementById("term-win-backdrop");
 				var win = document.getElementById("term-win");
 				var bar = document.getElementById("term-win-bar");
-				var pathEl = document.getElementById("term-win-path");
+				var titleEl = document.getElementById("term-win-title");
 				var fullEl = document.getElementById("term-win-full");
 				var closeBtn = document.getElementById("term-win-close");
 				var bodyEl = document.getElementById("term-win-body");
@@ -56,6 +56,10 @@ templ Blog(routePath, title string, posts []content.Post, totalWords int, dev bo
 					backdrop.setAttribute("aria-hidden", "true");
 					document.body.style.overflow = "";
 					bodyEl.innerHTML = "";
+					if (titleEl) {
+						titleEl.textContent = "";
+						titleEl.removeAttribute("title");
+					}
 					document.title = listTitle;
 					if (pushed && !fromPop) {
 						pushed = false;
@@ -65,10 +69,17 @@ templ Blog(routePath, title string, posts []content.Post, totalWords int, dev bo
 					}
 				}
 
-				async function openPost(href) {
+				async function openPost(href, title) {
 					resetPos();
-					var cleanPath = href.replace(/^https?:\/\/[^/]+/, "");
-					pathEl.textContent = "~" + cleanPath + ".md";
+					var initialTitle = (title || "").trim();
+					if (titleEl) {
+						titleEl.textContent = initialTitle;
+						if (initialTitle) {
+							titleEl.title = initialTitle;
+						} else {
+							titleEl.removeAttribute("title");
+						}
+					}
 					fullEl.setAttribute("href", href);
 					bodyEl.innerHTML = '<p class="text-muted text-sm">loading...</p>';
 					backdrop.dataset.open = "true";
@@ -85,8 +96,15 @@ templ Blog(routePath, title string, posts []content.Post, totalWords int, dev bo
 						bodyEl.innerHTML = "";
 						bodyEl.appendChild(article);
 						bodyEl.scrollTop = 0;
-						if (doc.title) document.title = doc.title;
-						history.pushState({ termWin: href }, doc.title || "", href);
+						var fetchedTitle = (doc.title || "").trim();
+						if (fetchedTitle) {
+							if (titleEl) {
+								titleEl.textContent = fetchedTitle;
+								titleEl.title = fetchedTitle;
+							}
+							document.title = fetchedTitle;
+						}
+						history.pushState({ termWin: href }, fetchedTitle || "", href);
 						pushed = true;
 					} catch (err) {
 						window.location.href = href;
@@ -99,7 +117,7 @@ templ Blog(routePath, title string, posts []content.Post, totalWords int, dev bo
 					var a = e.target.closest && e.target.closest(".terminal-listing a[href^='/posts/']");
 					if (!a) return;
 					e.preventDefault();
-					openPost(a.getAttribute("href"));
+					openPost(a.getAttribute("href"), a.getAttribute("title") || (a.textContent || "").trim());
 				});
 
 				closeBtn.addEventListener("click", function () { closeWindow(false); });

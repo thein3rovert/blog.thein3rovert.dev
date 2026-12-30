@@ -570,6 +570,13 @@ pre.chroma {
 	white-space: nowrap;
 }
 
+.term-win-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+}
+
 .term-win-actions {
 	display: flex;
 	align-items: center;
