@@ -65,7 +65,7 @@ I've been using it for a week or two now, and so far, it's made a noticeable dif
 
 I thought it would be useful to show what this looks like in practice, so I've written a separate walkthrough explaining how I use `writer.md`, from setting up a project to documenting features, validating changes and tracking decisions.
 
-[How writer.md works: A practical walkthrough →]
+[How writer.md works: A practical walkthrough →](/posts/nixos/how-writermd-works)
 
 One thing I should mention is that I don't necessarily see this as a framework that everyone should adopt. We all have different ways of reading, understanding, and consuming information. What works for me might not work for someone else.
 
