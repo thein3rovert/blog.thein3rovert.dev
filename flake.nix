@@ -1,5 +1,5 @@
 {
-  description = "Astro + Biome development environment";
+  description = "Go + templ + Tailwind v4 development environment for blog.thein3rovert.dev";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs";
 
@@ -26,15 +26,20 @@
         { pkgs }:
         {
           default = pkgs.mkShell {
+            GOTOOLCHAIN = "local";
             packages = with pkgs; [
-              nodejs # Make dynamic later
-              biome
+              go
+              templ
+              air
+              tailwindcss_4
+              gnumake
               podman-compose
             ];
             shellHook = ''
               echo "----------------------------------------------"
-              echo "👋Welcome to my Astro Blog Dev Environment!";
-              echo "Using Node version: $(node --version || echo 'not installed')"
+              echo "Welcome to blog.thein3rovert.dev Go Dev Shell!"
+              echo "Go: $(go version)"
+              echo "templ: $(templ version)"
               echo "----------------------------------------------"
             '';
           };

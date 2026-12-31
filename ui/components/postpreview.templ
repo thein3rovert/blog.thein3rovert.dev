@@ -1,0 +1,41 @@
+package components
+
+import "blog.thein3rovert.dev/content"
+
+templ PostPreview(p content.Post) {
+	<time datetime={ p.PublishDate.Format("2006-01-02") } class="min-w-[120px] text-muted">
+		{ formatShortDate(p.PublishDate) }
+	</time>
+	<div>
+		if p.Draft {
+			<span class="text-red-500">(Draft) </span>
+		}
+		<a class="cactus-link" href={ templ.SafeURL("/posts/" + p.Slug) }>
+			{ p.Title }
+		</a>
+		if p.Description != "" {
+			<p class="mt-1 text-sm text-muted">{ p.Description }</p>
+		}
+	</div>
+}
+
+templ TerminalListing(posts []content.Post) {
+	<div class="terminal-listing w-full">
+		for _, p := range posts {
+			{{ month, day, year := p.LsDateParts() }}
+			<div class="terminal-row font-mono text-base">
+				<span class="col-permissions text-muted">-rw-r--r--</span>
+				<span class="col-user text-muted">thein3rovert</span>
+				<span class="col-size text-muted">{ formatWordCount(p.WordCount) }</span>
+				<span class="col-month text-muted">{ month }</span>
+				<span class="col-day text-muted">{ day }</span>
+				<span class="col-year text-muted">{ year }</span>
+				<span class="col-title" data-date={ p.FormatLsDate() }>
+					<a href={ templ.SafeURL("/posts/" + p.Slug) } class="text-accent hover:underline" title={ p.Title }>
+						{ p.Title }
+					</a>
+				</span>
+			</div>
+		}
+	</div>
+}

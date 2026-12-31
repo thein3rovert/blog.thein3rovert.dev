@@ -1,0 +1,155 @@
+package pages
+
+import (
+	"blog.thein3rovert.dev/content"
+	"blog.thein3rovert.dev/ui/components"
+	"blog.thein3rovert.dev/ui/layout"
+)
+
+templ Blog(routePath, title string, posts []content.Post, totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       title,
+			Description: "Terminal-style file listing of blog posts",
+		},
+		layout.HeaderForPage(routePath, totalWords),
+		routePath,
+		dev,
+	) {
+		@components.TerminalListing(posts)
+		<div id="term-win-backdrop" class="term-win-backdrop" data-open="false" aria-hidden="true">
+			<div id="term-win" class="term-win" role="dialog" aria-modal="true" aria-labelledby="term-win-title">
+				<div id="term-win-bar" class="term-win-bar">
+					<span id="term-win-title" class="term-win-title"></span>
+					<div class="term-win-actions">
+						<a id="term-win-full" href="#" class="no-highlight" title="Open full page">[full]</a>
+						<button id="term-win-close" type="button" title="Close (Esc)">[×]</button>
+					</div>
+				</div>
+				<div id="term-win-body" class="term-win-body"></div>
+			</div>
+		</div>
+		<script>
+			(function () {
+				var backdrop = document.getElementById("term-win-backdrop");
+				var win = document.getElementById("term-win");
+				var bar = document.getElementById("term-win-bar");
+				var titleEl = document.getElementById("term-win-title");
+				var fullEl = document.getElementById("term-win-full");
+				var closeBtn = document.getElementById("term-win-close");
+				var bodyEl = document.getElementById("term-win-body");
+				if (!backdrop || !win || !bodyEl) return;
+
+				var listURL = window.location.pathname + window.location.search;
+				var listTitle = document.title;
+				var pushed = false;
+				var tx = 0, ty = 0;
+
+				function resetPos() {
+					tx = 0; ty = 0;
+					win.style.setProperty("--win-x", "0px");
+					win.style.setProperty("--win-y", "0px");
+				}
+
+				function closeWindow(fromPop) {
+					backdrop.dataset.open = "false";
+					backdrop.setAttribute("aria-hidden", "true");
+					document.body.style.overflow = "";
+					bodyEl.innerHTML = "";
+					if (titleEl) {
+						titleEl.textContent = "";
+						titleEl.removeAttribute("title");
+					}
+					document.title = listTitle;
+					if (pushed && !fromPop) {
+						pushed = false;
+						history.back();
+					} else {
+						pushed = false;
+					}
+				}
+
+				async function openPost(href, title) {
+					resetPos();
+					var initialTitle = (title || "").trim();
+					if (titleEl) {
+						titleEl.textContent = initialTitle;
+						if (initialTitle) {
+							titleEl.title = initialTitle;
+						} else {
+							titleEl.removeAttribute("title");
+						}
+					}
+					fullEl.setAttribute("href", href);
+					bodyEl.innerHTML = '<p class="text-muted text-sm">loading...</p>';
+					backdrop.dataset.open = "true";
+					backdrop.setAttribute("aria-hidden", "false");
+					document.body.style.overflow = "hidden";
+
+					try {
+						var res = await fetch(href, { headers: { "X-Requested-With": "term-window" } });
+						if (!res.ok) throw new Error("HTTP " + res.status);
+						var html = await res.text();
+						var doc = new DOMParser().parseFromString(html, "text/html");
+						var article = doc.querySelector("main article");
+						if (!article) { window.location.href = href; return; }
+						bodyEl.innerHTML = "";
+						bodyEl.appendChild(article);
+						bodyEl.scrollTop = 0;
+						var fetchedTitle = (doc.title || "").trim();
+						if (fetchedTitle) {
+							if (titleEl) {
+								titleEl.textContent = fetchedTitle;
+								titleEl.title = fetchedTitle;
+							}
+							document.title = fetchedTitle;
+						}
+						history.pushState({ termWin: href }, fetchedTitle || "", href);
+						pushed = true;
+					} catch (err) {
+						window.location.href = href;
+					}
+				}
+
+				document.addEventListener("click", function (e) {
+					if (window.innerWidth < 768) return;
+					if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+					var a = e.target.closest && e.target.closest(".terminal-listing a[href^='/posts/']");
+					if (!a) return;
+					e.preventDefault();
+					openPost(a.getAttribute("href"), a.getAttribute("title") || (a.textContent || "").trim());
+				});
+
+				closeBtn.addEventListener("click", function () { closeWindow(false); });
+				backdrop.addEventListener("click", function (e) {
+					if (e.target === backdrop) closeWindow(false);
+				});
+				document.addEventListener("keydown", function (e) {
+					if (e.key === "Escape" && backdrop.dataset.open === "true") closeWindow(false);
+				});
+				window.addEventListener("popstate", function () {
+					if (backdrop.dataset.open === "true") closeWindow(true);
+				});
+
+				// Drag by title bar
+				var dragging = false, sx = 0, sy = 0, bx = 0, by = 0;
+				bar.addEventListener("pointerdown", function (e) {
+					if (e.target.closest("a, button")) return;
+					dragging = true;
+					sx = e.clientX; sy = e.clientY;
+					bx = tx; by = ty;
+					bar.setPointerCapture(e.pointerId);
+				});
+				bar.addEventListener("pointermove", function (e) {
+					if (!dragging) return;
+					tx = bx + (e.clientX - sx);
+					ty = by + (e.clientY - sy);
+					win.style.setProperty("--win-x", tx + "px");
+					win.style.setProperty("--win-y", ty + "px");
+				});
+				bar.addEventListener("pointerup", function () { dragging = false; });
+				bar.addEventListener("pointercancel", function () { dragging = false; });
+			})();
+		</script>
+	}
+}

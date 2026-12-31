@@ -1,8 +1,7 @@
 # .dockerignore
-node_modules
-npm-debug.log
+bin
+backlog
 dist
-.astro
 .env*
 *.env
 .git

@@ -1,0 +1,19 @@
+package pages
+
+import "blog.thein3rovert.dev/ui/layout"
+
+templ MarkdownPage(routePath, title, description, htmlContent string, words int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       title,
+			Description: description,
+		},
+		layout.HeaderForPage(routePath, words),
+		routePath,
+		dev,
+	) {
+		<div class="prose max-w-none text-base leading-relaxed">
+			@templ.Raw(htmlContent)
+		</div>
+	}
+}

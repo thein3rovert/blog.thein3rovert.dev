@@ -1,0 +1,367 @@
+package pages
+
+import (
+	"fmt"
+	"strings"
+
+	"blog.thein3rovert.dev/internal/clients"
+	"blog.thein3rovert.dev/ui/layout"
+)
+
+// RenderedRelated is a related-concept pill resolved against published glossaries.
+type RenderedRelated struct {
+	Label        string
+	Anchor       string
+	Resolved     bool
+	TargetID     string
+	SectionTitle string
+}
+
+// RenderedGlossaryTerm pairs a glossary term with its pre-rendered HTML body and example.
+type RenderedGlossaryTerm struct {
+	Term        clients.GlossaryTerm
+	TermID      string
+	Slug        string
+	PreviewText string
+	Related     []RenderedRelated
+	BodyHTML    string
+	ExampleHTML string
+	HasMermaid  bool
+}
+
+// GlossaryCategoryGroup groups terms under a single ## category heading.
+type GlossaryCategoryGroup struct {
+	Name  string
+	Terms []RenderedGlossaryTerm
+}
+
+// GlossarySection represents one published glossary file grouped by category.
+type GlossarySection struct {
+	GlossaryName string
+	Updated      string
+	Categories   []GlossaryCategoryGroup
+}
+
+// GlossaryShortName strips one trailing " Glossary" suffix (case-insensitive)
+// while keeping bare "Glossary" unchanged.
+func GlossaryShortName(name string) string {
+	trimmed := strings.TrimSpace(name)
+	const suffix = " glossary"
+	if len(trimmed) > len(suffix) && strings.HasSuffix(strings.ToLower(trimmed), suffix) {
+		return strings.TrimSpace(trimmed[:len(trimmed)-len(suffix)])
+	}
+	return trimmed
+}
+
+func glossaryShortName(name string) string {
+	return GlossaryShortName(name)
+}
+
+func glossaryTermCountLabel(sec GlossarySection) string {
+	n := 0
+	for _, cat := range sec.Categories {
+		n += len(cat.Terms)
+	}
+	if n == 1 {
+		return "1 term"
+	}
+	return fmt.Sprintf("%d terms", n)
+}
+
+templ GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, dev bool) {
+	@layout.Base(
+		layout.Meta{
+			Title:       "Glossary",
+			Description: "Words and ideas I keep notes on, published from my glossaries.",
+		},
+		layout.HeaderForPage("/glossary", totalWords),
+		"/glossary",
+		dev,
+	) {
+		<div class="w-full lg:max-w-4xl">
+			<div class="mb-6">
+				<h1 class="blinking-title">Glossary</h1>
+				<p class="text-muted mt-2 text-sm">Words and ideas I keep notes on, published from my glossaries.</p>
+			</div>
+
+			if len(sections) == 0 {
+				<p class="text-muted text-sm">No published glossaries yet.</p>
+			} else {
+				for _, sec := range sections {
+					<details class="glossary-section mb-3">
+						<summary class="glossary-section-summary">
+							<svg class="glossary-section-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M9 6l6 6-6 6"></path>
+							</svg>
+							<span class="glossary-section-title">{ glossaryShortName(sec.GlossaryName) }</span>
+							<span class="glossary-section-count">{ glossaryTermCountLabel(sec) }</span>
+							if sec.Updated != "" {
+								<span class="glossary-section-updated">Updated { sec.Updated }</span>
+							}
+						</summary>
+					</details>
+					<template class="glossary-popup-src" data-title={ glossaryShortName(sec.GlossaryName) }>
+						<div class="glossary-section-body">
+							for _, cat := range sec.Categories {
+								<div class="mb-8">
+									if cat.Name != "" {
+										<h3 class="mb-4 text-lg font-semibold" style="color: var(--color-h3)">{ cat.Name }</h3>
+									}
+									for _, rt := range cat.Terms {
+										<details class="glossary-term" id={ rt.TermID }>
+											<summary class="glossary-term-summary">
+												<svg class="glossary-term-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+													<path d="M9 6l6 6-6 6"></path>
+												</svg>
+												<span class="glossary-term-title text-accent">{ rt.Term.Title }</span>
+												if rt.Term.ShortMeaning != "" {
+													<span class="glossary-term-meaning">{ rt.Term.ShortMeaning }</span>
+												}
+											</summary>
+											<div class="glossary-term-body">
+												if len(rt.Term.Also) > 0 {
+													<p class="text-muted mb-2 text-xs">Also: { strings.Join(rt.Term.Also, ", ") }</p>
+												}
+												if strings.TrimSpace(rt.BodyHTML) != "" {
+													<div class="prose">
+														@templ.Raw(rt.BodyHTML)
+													</div>
+												}
+												if len(rt.Related) > 0 {
+													<div class="glossary-related">
+														<span class="glossary-related-label">Related concepts:</span>
+														for _, rel := range rt.Related {
+															if rel.Resolved {
+																<button type="button" class="glossary-pill" data-target={ rel.TargetID } data-slug={ rel.Anchor } data-section={ rel.SectionTitle }>{ rel.Label }</button>
+															} else {
+																<span class="glossary-pill is-missing" aria-disabled="true">{ rel.Label }</span>
+															}
+														}
+													</div>
+												}
+												if strings.TrimSpace(rt.ExampleHTML) != "" {
+													<div class="mt-3 rounded border border-border bg-surface p-4">
+														<p class="text-muted mb-2 text-xs font-semibold uppercase tracking-wide">
+															if rt.Term.Example != nil && strings.TrimSpace(rt.Term.Example.Title) != "" {
+																{ rt.Term.Example.Title }
+															} else {
+																Example
+															}
+														</p>
+														<div class="prose">
+															@templ.Raw(rt.ExampleHTML)
+														</div>
+													</div>
+												}
+											</div>
+										</details>
+									}
+								</div>
+							}
+						</div>
+					</template>
+				}
+			}
+		</div>
+		for _, sec := range sections {
+			for _, cat := range sec.Categories {
+				for _, rt := range cat.Terms {
+					if rt.Slug != "" {
+						<template class="gloss-rel-src" data-slug={ rt.Slug }>
+							<div class="gloss-rel-preview-title">{ rt.Term.Title }</div>
+							if len(rt.Term.Also) > 0 {
+								<div class="gloss-rel-preview-also">Also: { strings.Join(rt.Term.Also, ", ") }</div>
+							}
+							if rt.PreviewText != "" {
+								<div class="gloss-rel-preview-body">{ rt.PreviewText }</div>
+							}
+						</template>
+					}
+				}
+			}
+		}
+		<div id="gloss-pop-backdrop" class="term-win-backdrop gloss-pop-backdrop" data-open="false" aria-hidden="true">
+			<div id="gloss-pop-win" class="term-win gloss-pop-win" role="dialog" aria-modal="true" aria-labelledby="gloss-pop-title">
+				<div id="gloss-pop-bar" class="term-win-bar gloss-pop-bar">
+					<span id="gloss-pop-title" class="term-win-path gloss-pop-title">Glossary</span>
+					<div class="term-win-actions">
+						<button id="gloss-pop-close" type="button" title="Close (Esc)">[×]</button>
+					</div>
+				</div>
+				<div id="gloss-pop-body" class="term-win-body gloss-pop-body"></div>
+			</div>
+		</div>
+		<div id="gloss-rel-preview" class="gloss-rel-preview" hidden>
+			<div class="gloss-rel-preview-title"></div>
+			<div class="gloss-rel-preview-body"></div>
+		</div>
+		<script>
+			(function () {
+				var backdrop = document.getElementById("gloss-pop-backdrop");
+				var win = document.getElementById("gloss-pop-win");
+				var bar = document.getElementById("gloss-pop-bar");
+				var titleEl = document.getElementById("gloss-pop-title");
+				var closeBtn = document.getElementById("gloss-pop-close");
+				var bodyEl = document.getElementById("gloss-pop-body");
+				var previewEl = document.getElementById("gloss-rel-preview");
+				if (!backdrop || !win || !bodyEl) return;
+
+				var openerEl = null;
+				var currentSectionTitle = "";
+				var tx = 0, ty = 0;
+
+				function resetPos() {
+					tx = 0; ty = 0;
+					win.style.setProperty("--win-x", "0px");
+					win.style.setProperty("--win-y", "0px");
+				}
+
+				function hidePreview() {
+					if (!previewEl) return;
+					previewEl.hidden = true;
+					previewEl.innerHTML = "";
+				}
+
+				function showPreview(pill) {
+					if (!previewEl) return;
+					var slug = pill.dataset.slug;
+					if (!slug) return;
+					var tpl = document.querySelector('template.gloss-rel-src[data-slug="' + slug + '"]');
+					if (!tpl) return;
+					previewEl.innerHTML = "";
+					previewEl.appendChild(document.importNode(tpl.content, true));
+					previewEl.hidden = false;
+					var rect = pill.getBoundingClientRect();
+					var pw = previewEl.offsetWidth || 300;
+					var ph = previewEl.offsetHeight || 120;
+					var left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - pw - 8));
+					var top = rect.bottom + 8;
+					if (top + ph > window.innerHeight - 8) {
+						top = Math.max(8, rect.top - ph - 8);
+					}
+					previewEl.style.left = left + "px";
+					previewEl.style.top = top + "px";
+				}
+
+				function loadTemplate(tpl) {
+					currentSectionTitle = tpl.dataset.title || "Glossary";
+					if (titleEl) titleEl.textContent = currentSectionTitle;
+					bodyEl.innerHTML = "";
+					bodyEl.appendChild(document.importNode(tpl.content, true));
+					bodyEl.scrollTop = 0;
+				}
+
+				function openPopup(summaryEl, tpl) {
+					resetPos();
+					hidePreview();
+					openerEl = summaryEl;
+					loadTemplate(tpl);
+					backdrop.dataset.open = "true";
+					backdrop.setAttribute("aria-hidden", "false");
+					document.body.style.overflow = "hidden";
+					if (closeBtn) closeBtn.focus();
+				}
+
+				function closePopup() {
+					hidePreview();
+					backdrop.dataset.open = "false";
+					backdrop.setAttribute("aria-hidden", "true");
+					document.body.style.overflow = "";
+					bodyEl.innerHTML = "";
+					currentSectionTitle = "";
+					if (openerEl && openerEl.focus) openerEl.focus();
+					openerEl = null;
+				}
+
+				function jumpToTerm(targetId, sectionTitle) {
+					hidePreview();
+					if (sectionTitle && sectionTitle !== currentSectionTitle) {
+						var templates = document.querySelectorAll("template.glossary-popup-src");
+						for (var i = 0; i < templates.length; i++) {
+							if (templates[i].dataset.title === sectionTitle) {
+								loadTemplate(templates[i]);
+								break;
+							}
+						}
+					}
+					var target = bodyEl.querySelector("#" + targetId);
+					if (!target) return;
+					target.open = true;
+					target.scrollIntoView({ block: "start", behavior: "smooth" });
+					target.classList.add("is-target");
+					setTimeout(function () {
+						target.classList.remove("is-target");
+					}, 1600);
+				}
+
+				document.addEventListener("click", function (e) {
+					if (backdrop.dataset.open === "true") return;
+					var summary = e.target.closest && e.target.closest(".glossary-section-summary");
+					if (!summary) return;
+					var details = summary.closest("details.glossary-section");
+					var tpl = details && details.nextElementSibling;
+					if (!tpl || !tpl.matches("template.glossary-popup-src")) return;
+					e.preventDefault();
+					openPopup(summary, tpl);
+				});
+
+				bodyEl.addEventListener("click", function (e) {
+					var pill = e.target.closest && e.target.closest("button.glossary-pill[data-target]");
+					if (!pill) return;
+					e.preventDefault();
+					jumpToTerm(pill.dataset.target, pill.dataset.section || "");
+				});
+
+				bodyEl.addEventListener("mouseover", function (e) {
+					var pill = e.target.closest && e.target.closest("button.glossary-pill[data-slug]");
+					if (pill) showPreview(pill);
+				});
+				bodyEl.addEventListener("mouseout", function (e) {
+					var pill = e.target.closest && e.target.closest("button.glossary-pill[data-slug]");
+					if (pill && (!e.relatedTarget || !pill.contains(e.relatedTarget))) hidePreview();
+				});
+				bodyEl.addEventListener("focusin", function (e) {
+					var pill = e.target.closest && e.target.closest("button.glossary-pill[data-slug]");
+					if (pill) showPreview(pill);
+				});
+				bodyEl.addEventListener("focusout", function (e) {
+					var pill = e.target.closest && e.target.closest("button.glossary-pill[data-slug]");
+					if (pill) hidePreview();
+				});
+				bodyEl.addEventListener("scroll", hidePreview);
+
+				if (closeBtn) closeBtn.addEventListener("click", closePopup);
+				backdrop.addEventListener("click", function (e) {
+					if (e.target === backdrop) closePopup();
+				});
+				document.addEventListener("keydown", function (e) {
+					if (e.key === "Escape" && backdrop.dataset.open === "true") closePopup();
+				});
+
+				// Drag by title bar
+				var dragging = false, sx = 0, sy = 0, bx = 0, by = 0;
+				if (bar) {
+					bar.addEventListener("pointerdown", function (e) {
+						if (e.target.closest("a, button")) return;
+						dragging = true;
+						sx = e.clientX; sy = e.clientY;
+						bx = tx; by = ty;
+						bar.setPointerCapture(e.pointerId);
+					});
+					bar.addEventListener("pointermove", function (e) {
+						if (!dragging) return;
+						tx = bx + (e.clientX - sx);
+						ty = by + (e.clientY - sy);
+						win.style.setProperty("--win-x", tx + "px");
+						win.style.setProperty("--win-y", ty + "px");
+					});
+					bar.addEventListener("pointerup", function () { dragging = false; });
+					bar.addEventListener("pointercancel", function () { dragging = false; });
+				}
+			})();
+		</script>
+		if hasMermaid {
+			@mermaidLoader()
+		}
+	}
+}

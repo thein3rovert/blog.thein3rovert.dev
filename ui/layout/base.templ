@@ -1,0 +1,67 @@
+package layout
+
+import "blog.thein3rovert.dev/internal/config"
+
+templ Base(m Meta, info HeaderInfo, currentPath string, dev bool) {
+	<!DOCTYPE html>
+	<html class="scroll-smooth" lang={ config.Site.Lang } data-theme="ardoise-dark">
+		<head>
+			@Head(m, currentPath)
+		</head>
+		<body class="bg-global-bg text-global-text flex min-h-screen flex-col font-mono text-sm antialiased">
+			<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50">
+				Skip to content
+			</a>
+			@TerminalHeader(info, currentPath)
+			<main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-8">
+				{ children... }
+			</main>
+			@Footer()
+			<script>
+				(function () {
+					function fallbackCopy(text) {
+						var ta = document.createElement("textarea");
+						ta.value = text;
+						ta.setAttribute("readonly", "");
+						ta.style.position = "fixed";
+						ta.style.opacity = "0";
+						document.body.appendChild(ta);
+						ta.select();
+						try { document.execCommand("copy"); } catch (e) {}
+						document.body.removeChild(ta);
+					}
+					document.addEventListener("click", function (e) {
+						var btn = e.target.closest && e.target.closest(".code-copy-btn");
+						if (!btn) return;
+						var block = btn.closest(".code-block");
+						var code = block && block.querySelector("code");
+						if (!code) return;
+						var text = code.innerText;
+						var done = function () {
+							btn.classList.add("copied");
+							clearTimeout(btn._copyTimer);
+							btn._copyTimer = setTimeout(function () { btn.classList.remove("copied"); }, 1600);
+						};
+						if (navigator.clipboard && navigator.clipboard.writeText) {
+							navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+						} else {
+							fallbackCopy(text);
+							done();
+						}
+					});
+				})();
+			</script>
+			if dev {
+				<script>
+					(function () {
+						var es = new EventSource('/__dev/events');
+						var wasDown = false;
+						es.onopen = function () { if (wasDown) { location.reload(); } };
+						es.onerror = function () { wasDown = true; };
+						es.onmessage = function (e) { if (e.data === 'reload') { location.reload(); } };
+					})();
+				</script>
+			}
+		</body>
+	</html>
+}
