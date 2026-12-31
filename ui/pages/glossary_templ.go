@@ -255,55 +255,36 @@ func GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, d
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</span> ")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</span>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 							}
-							if rt.Term.Date != "" {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<span class=\"glossary-term-date\">learnt ")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</summary><div class=\"glossary-term-body\">")
+							if templ_7745c5c3_Err != nil {
+								return templ_7745c5c3_Err
+							}
+							if len(rt.Term.Also) > 0 {
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<p class=\"text-muted mb-2 text-xs\">Also: ")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 								var templ_7745c5c3_Var11 string
-								templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(rt.Term.Date)
+								templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(strings.Join(rt.Term.Also, ", "))
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 121, Col: 67}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 123, Col: 88}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</span>")
-								if templ_7745c5c3_Err != nil {
-									return templ_7745c5c3_Err
-								}
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</summary><div class=\"glossary-term-body\">")
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							if len(rt.Term.Also) > 0 {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p class=\"text-muted mb-2 text-xs\">Also: ")
-								if templ_7745c5c3_Err != nil {
-									return templ_7745c5c3_Err
-								}
-								var templ_7745c5c3_Var12 string
-								templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(strings.Join(rt.Term.Also, ", "))
-								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 126, Col: 88}
-								}
-								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-								if templ_7745c5c3_Err != nil {
-									return templ_7745c5c3_Err
-								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p>")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</p>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 							}
 							if strings.TrimSpace(rt.BodyHTML) != "" {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<div class=\"prose\">")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<div class=\"prose\">")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -311,121 +292,121 @@ func GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, d
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</div>")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</div>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 							}
 							if len(rt.Related) > 0 {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<div class=\"glossary-related\"><span class=\"glossary-related-label\">Related concepts:</span> ")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<div class=\"glossary-related\"><span class=\"glossary-related-label\">Related concepts:</span> ")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 								for _, rel := range rt.Related {
 									if rel.Resolved {
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<button type=\"button\" class=\"glossary-pill\" data-target=\"")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<button type=\"button\" class=\"glossary-pill\" data-target=\"")
+										if templ_7745c5c3_Err != nil {
+											return templ_7745c5c3_Err
+										}
+										var templ_7745c5c3_Var12 string
+										templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(rel.TargetID)
+										if templ_7745c5c3_Err != nil {
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 135, Col: 86}
+										}
+										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+										if templ_7745c5c3_Err != nil {
+											return templ_7745c5c3_Err
+										}
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "\" data-slug=\"")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
 										var templ_7745c5c3_Var13 string
-										templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(rel.TargetID)
+										templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(rel.Anchor)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 138, Col: 86}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 135, Col: 111}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "\" data-slug=\"")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "\" data-section=\"")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
 										var templ_7745c5c3_Var14 string
-										templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(rel.Anchor)
+										templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(rel.SectionTitle)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 138, Col: 111}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 135, Col: 145}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "\" data-section=\"")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "\">")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
 										var templ_7745c5c3_Var15 string
-										templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(rel.SectionTitle)
+										templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(rel.Label)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 138, Col: 145}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 135, Col: 159}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "\">")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</button>")
+										if templ_7745c5c3_Err != nil {
+											return templ_7745c5c3_Err
+										}
+									} else {
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<span class=\"glossary-pill is-missing\" aria-disabled=\"true\">")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
 										var templ_7745c5c3_Var16 string
 										templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(rel.Label)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 138, Col: 159}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 137, Col: 87}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</button>")
-										if templ_7745c5c3_Err != nil {
-											return templ_7745c5c3_Err
-										}
-									} else {
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<span class=\"glossary-pill is-missing\" aria-disabled=\"true\">")
-										if templ_7745c5c3_Err != nil {
-											return templ_7745c5c3_Err
-										}
-										var templ_7745c5c3_Var17 string
-										templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(rel.Label)
-										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 140, Col: 87}
-										}
-										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
-										if templ_7745c5c3_Err != nil {
-											return templ_7745c5c3_Err
-										}
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</span>")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</span>")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
 									}
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "</div>")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</div>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 							}
 							if strings.TrimSpace(rt.ExampleHTML) != "" {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<div class=\"mt-3 rounded border border-border bg-surface p-4\"><p class=\"text-muted mb-2 text-xs font-semibold uppercase tracking-wide\">")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<div class=\"mt-3 rounded border border-border bg-surface p-4\"><p class=\"text-muted mb-2 text-xs font-semibold uppercase tracking-wide\">")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 								if rt.Term.Example != nil && strings.TrimSpace(rt.Term.Example.Title) != "" {
-									var templ_7745c5c3_Var18 string
-									templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(rt.Term.Example.Title)
+									var templ_7745c5c3_Var17 string
+									templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(rt.Term.Example.Title)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 149, Col: 39}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 146, Col: 39}
 									}
-									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
 								} else {
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "Example")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "Example")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "</p><div class=\"prose\">")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "</p><div class=\"prose\">")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -433,28 +414,28 @@ func GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, d
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</div></div>")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</div></div>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</div></details>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "</div></details>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</div>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</div>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "</div></template>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</div></template>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -462,45 +443,64 @@ func GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, d
 				for _, cat := range sec.Categories {
 					for _, rt := range cat.Terms {
 						if rt.Slug != "" {
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<template class=\"gloss-rel-src\" data-slug=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<template class=\"gloss-rel-src\" data-slug=\"")
+							if templ_7745c5c3_Err != nil {
+								return templ_7745c5c3_Err
+							}
+							var templ_7745c5c3_Var18 string
+							templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(rt.Slug)
+							if templ_7745c5c3_Err != nil {
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 170, Col: 57}
+							}
+							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+							if templ_7745c5c3_Err != nil {
+								return templ_7745c5c3_Err
+							}
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "\"><div class=\"gloss-rel-preview-title\">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var19 string
-							templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(rt.Slug)
+							templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(rt.Term.Title)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 173, Col: 57}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 171, Col: 59}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "\"><div class=\"gloss-rel-preview-title\">")
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							var templ_7745c5c3_Var20 string
-							templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(rt.Term.Title)
-							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 174, Col: 59}
-							}
-							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</div>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</div>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							if len(rt.Term.Also) > 0 {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<div class=\"gloss-rel-preview-also\">Also: ")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<div class=\"gloss-rel-preview-also\">Also: ")
+								if templ_7745c5c3_Err != nil {
+									return templ_7745c5c3_Err
+								}
+								var templ_7745c5c3_Var20 string
+								templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(strings.Join(rt.Term.Also, ", "))
+								if templ_7745c5c3_Err != nil {
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 173, Col: 84}
+								}
+								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+								if templ_7745c5c3_Err != nil {
+									return templ_7745c5c3_Err
+								}
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</div>")
+								if templ_7745c5c3_Err != nil {
+									return templ_7745c5c3_Err
+								}
+							}
+							if rt.PreviewText != "" {
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<div class=\"gloss-rel-preview-body\">")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 								var templ_7745c5c3_Var21 string
-								templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(strings.Join(rt.Term.Also, ", "))
+								templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(rt.PreviewText)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 176, Col: 84}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 176, Col: 60}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 								if templ_7745c5c3_Err != nil {
@@ -511,26 +511,7 @@ func GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, d
 									return templ_7745c5c3_Err
 								}
 							}
-							if rt.PreviewText != "" {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<div class=\"gloss-rel-preview-body\">")
-								if templ_7745c5c3_Err != nil {
-									return templ_7745c5c3_Err
-								}
-								var templ_7745c5c3_Var22 string
-								templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(rt.PreviewText)
-								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `ui/pages/glossary.templ`, Line: 179, Col: 60}
-								}
-								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
-								if templ_7745c5c3_Err != nil {
-									return templ_7745c5c3_Err
-								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</div>")
-								if templ_7745c5c3_Err != nil {
-									return templ_7745c5c3_Err
-								}
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "</template>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</template>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -538,7 +519,7 @@ func GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, d
 					}
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, " <div id=\"gloss-pop-backdrop\" class=\"term-win-backdrop gloss-pop-backdrop\" data-open=\"false\" aria-hidden=\"true\"><div id=\"gloss-pop-win\" class=\"term-win gloss-pop-win\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"gloss-pop-title\"><div id=\"gloss-pop-bar\" class=\"term-win-bar gloss-pop-bar\"><span id=\"gloss-pop-title\" class=\"term-win-path gloss-pop-title\">Glossary</span><div class=\"term-win-actions\"><button id=\"gloss-pop-close\" type=\"button\" title=\"Close (Esc)\">[×]</button></div></div><div id=\"gloss-pop-body\" class=\"term-win-body gloss-pop-body\"></div></div></div><div id=\"gloss-rel-preview\" class=\"gloss-rel-preview\" hidden><div class=\"gloss-rel-preview-title\"></div><div class=\"gloss-rel-preview-body\"></div></div><script>\n\t\t\t(function () {\n\t\t\t\tvar backdrop = document.getElementById(\"gloss-pop-backdrop\");\n\t\t\t\tvar win = document.getElementById(\"gloss-pop-win\");\n\t\t\t\tvar bar = document.getElementById(\"gloss-pop-bar\");\n\t\t\t\tvar titleEl = document.getElementById(\"gloss-pop-title\");\n\t\t\t\tvar closeBtn = document.getElementById(\"gloss-pop-close\");\n\t\t\t\tvar bodyEl = document.getElementById(\"gloss-pop-body\");\n\t\t\t\tvar previewEl = document.getElementById(\"gloss-rel-preview\");\n\t\t\t\tif (!backdrop || !win || !bodyEl) return;\n\n\t\t\t\tvar openerEl = null;\n\t\t\t\tvar currentSectionTitle = \"\";\n\t\t\t\tvar tx = 0, ty = 0;\n\n\t\t\t\tfunction resetPos() {\n\t\t\t\t\ttx = 0; ty = 0;\n\t\t\t\t\twin.style.setProperty(\"--win-x\", \"0px\");\n\t\t\t\t\twin.style.setProperty(\"--win-y\", \"0px\");\n\t\t\t\t}\n\n\t\t\t\tfunction hidePreview() {\n\t\t\t\t\tif (!previewEl) return;\n\t\t\t\t\tpreviewEl.hidden = true;\n\t\t\t\t\tpreviewEl.innerHTML = \"\";\n\t\t\t\t}\n\n\t\t\t\tfunction showPreview(pill) {\n\t\t\t\t\tif (!previewEl) return;\n\t\t\t\t\tvar slug = pill.dataset.slug;\n\t\t\t\t\tif (!slug) return;\n\t\t\t\t\tvar tpl = document.querySelector('template.gloss-rel-src[data-slug=\"' + slug + '\"]');\n\t\t\t\t\tif (!tpl) return;\n\t\t\t\t\tpreviewEl.innerHTML = \"\";\n\t\t\t\t\tpreviewEl.appendChild(document.importNode(tpl.content, true));\n\t\t\t\t\tpreviewEl.hidden = false;\n\t\t\t\t\tvar rect = pill.getBoundingClientRect();\n\t\t\t\t\tvar pw = previewEl.offsetWidth || 300;\n\t\t\t\t\tvar ph = previewEl.offsetHeight || 120;\n\t\t\t\t\tvar left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - pw - 8));\n\t\t\t\t\tvar top = rect.bottom + 8;\n\t\t\t\t\tif (top + ph > window.innerHeight - 8) {\n\t\t\t\t\t\ttop = Math.max(8, rect.top - ph - 8);\n\t\t\t\t\t}\n\t\t\t\t\tpreviewEl.style.left = left + \"px\";\n\t\t\t\t\tpreviewEl.style.top = top + \"px\";\n\t\t\t\t}\n\n\t\t\t\tfunction loadTemplate(tpl) {\n\t\t\t\t\tcurrentSectionTitle = tpl.dataset.title || \"Glossary\";\n\t\t\t\t\tif (titleEl) titleEl.textContent = currentSectionTitle;\n\t\t\t\t\tbodyEl.innerHTML = \"\";\n\t\t\t\t\tbodyEl.appendChild(document.importNode(tpl.content, true));\n\t\t\t\t\tbodyEl.scrollTop = 0;\n\t\t\t\t}\n\n\t\t\t\tfunction openPopup(summaryEl, tpl) {\n\t\t\t\t\tresetPos();\n\t\t\t\t\thidePreview();\n\t\t\t\t\topenerEl = summaryEl;\n\t\t\t\t\tloadTemplate(tpl);\n\t\t\t\t\tbackdrop.dataset.open = \"true\";\n\t\t\t\t\tbackdrop.setAttribute(\"aria-hidden\", \"false\");\n\t\t\t\t\tdocument.body.style.overflow = \"hidden\";\n\t\t\t\t\tif (closeBtn) closeBtn.focus();\n\t\t\t\t}\n\n\t\t\t\tfunction closePopup() {\n\t\t\t\t\thidePreview();\n\t\t\t\t\tbackdrop.dataset.open = \"false\";\n\t\t\t\t\tbackdrop.setAttribute(\"aria-hidden\", \"true\");\n\t\t\t\t\tdocument.body.style.overflow = \"\";\n\t\t\t\t\tbodyEl.innerHTML = \"\";\n\t\t\t\t\tcurrentSectionTitle = \"\";\n\t\t\t\t\tif (openerEl && openerEl.focus) openerEl.focus();\n\t\t\t\t\topenerEl = null;\n\t\t\t\t}\n\n\t\t\t\tfunction jumpToTerm(targetId, sectionTitle) {\n\t\t\t\t\thidePreview();\n\t\t\t\t\tif (sectionTitle && sectionTitle !== currentSectionTitle) {\n\t\t\t\t\t\tvar templates = document.querySelectorAll(\"template.glossary-popup-src\");\n\t\t\t\t\t\tfor (var i = 0; i < templates.length; i++) {\n\t\t\t\t\t\t\tif (templates[i].dataset.title === sectionTitle) {\n\t\t\t\t\t\t\t\tloadTemplate(templates[i]);\n\t\t\t\t\t\t\t\tbreak;\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tvar target = bodyEl.querySelector(\"#\" + targetId);\n\t\t\t\t\tif (!target) return;\n\t\t\t\t\ttarget.open = true;\n\t\t\t\t\ttarget.scrollIntoView({ block: \"start\", behavior: \"smooth\" });\n\t\t\t\t\ttarget.classList.add(\"is-target\");\n\t\t\t\t\tsetTimeout(function () {\n\t\t\t\t\t\ttarget.classList.remove(\"is-target\");\n\t\t\t\t\t}, 1600);\n\t\t\t\t}\n\n\t\t\t\tdocument.addEventListener(\"click\", function (e) {\n\t\t\t\t\tif (backdrop.dataset.open === \"true\") return;\n\t\t\t\t\tvar summary = e.target.closest && e.target.closest(\".glossary-section-summary\");\n\t\t\t\t\tif (!summary) return;\n\t\t\t\t\tvar details = summary.closest(\"details.glossary-section\");\n\t\t\t\t\tvar tpl = details && details.nextElementSibling;\n\t\t\t\t\tif (!tpl || !tpl.matches(\"template.glossary-popup-src\")) return;\n\t\t\t\t\te.preventDefault();\n\t\t\t\t\topenPopup(summary, tpl);\n\t\t\t\t});\n\n\t\t\t\tbodyEl.addEventListener(\"click\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-target]\");\n\t\t\t\t\tif (!pill) return;\n\t\t\t\t\te.preventDefault();\n\t\t\t\t\tjumpToTerm(pill.dataset.target, pill.dataset.section || \"\");\n\t\t\t\t});\n\n\t\t\t\tbodyEl.addEventListener(\"mouseover\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-slug]\");\n\t\t\t\t\tif (pill) showPreview(pill);\n\t\t\t\t});\n\t\t\t\tbodyEl.addEventListener(\"mouseout\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-slug]\");\n\t\t\t\t\tif (pill && (!e.relatedTarget || !pill.contains(e.relatedTarget))) hidePreview();\n\t\t\t\t});\n\t\t\t\tbodyEl.addEventListener(\"focusin\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-slug]\");\n\t\t\t\t\tif (pill) showPreview(pill);\n\t\t\t\t});\n\t\t\t\tbodyEl.addEventListener(\"focusout\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-slug]\");\n\t\t\t\t\tif (pill) hidePreview();\n\t\t\t\t});\n\t\t\t\tbodyEl.addEventListener(\"scroll\", hidePreview);\n\n\t\t\t\tif (closeBtn) closeBtn.addEventListener(\"click\", closePopup);\n\t\t\t\tbackdrop.addEventListener(\"click\", function (e) {\n\t\t\t\t\tif (e.target === backdrop) closePopup();\n\t\t\t\t});\n\t\t\t\tdocument.addEventListener(\"keydown\", function (e) {\n\t\t\t\t\tif (e.key === \"Escape\" && backdrop.dataset.open === \"true\") closePopup();\n\t\t\t\t});\n\n\t\t\t\t// Drag by title bar\n\t\t\t\tvar dragging = false, sx = 0, sy = 0, bx = 0, by = 0;\n\t\t\t\tif (bar) {\n\t\t\t\t\tbar.addEventListener(\"pointerdown\", function (e) {\n\t\t\t\t\t\tif (e.target.closest(\"a, button\")) return;\n\t\t\t\t\t\tdragging = true;\n\t\t\t\t\t\tsx = e.clientX; sy = e.clientY;\n\t\t\t\t\t\tbx = tx; by = ty;\n\t\t\t\t\t\tbar.setPointerCapture(e.pointerId);\n\t\t\t\t\t});\n\t\t\t\t\tbar.addEventListener(\"pointermove\", function (e) {\n\t\t\t\t\t\tif (!dragging) return;\n\t\t\t\t\t\ttx = bx + (e.clientX - sx);\n\t\t\t\t\t\tty = by + (e.clientY - sy);\n\t\t\t\t\t\twin.style.setProperty(\"--win-x\", tx + \"px\");\n\t\t\t\t\t\twin.style.setProperty(\"--win-y\", ty + \"px\");\n\t\t\t\t\t});\n\t\t\t\t\tbar.addEventListener(\"pointerup\", function () { dragging = false; });\n\t\t\t\t\tbar.addEventListener(\"pointercancel\", function () { dragging = false; });\n\t\t\t\t}\n\t\t\t})();\n\t\t</script> ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " <div id=\"gloss-pop-backdrop\" class=\"term-win-backdrop gloss-pop-backdrop\" data-open=\"false\" aria-hidden=\"true\"><div id=\"gloss-pop-win\" class=\"term-win gloss-pop-win\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"gloss-pop-title\"><div id=\"gloss-pop-bar\" class=\"term-win-bar gloss-pop-bar\"><span id=\"gloss-pop-title\" class=\"term-win-path gloss-pop-title\">Glossary</span><div class=\"term-win-actions\"><button id=\"gloss-pop-close\" type=\"button\" title=\"Close (Esc)\">[×]</button></div></div><div id=\"gloss-pop-body\" class=\"term-win-body gloss-pop-body\"></div></div></div><div id=\"gloss-rel-preview\" class=\"gloss-rel-preview\" hidden><div class=\"gloss-rel-preview-title\"></div><div class=\"gloss-rel-preview-body\"></div></div><script>\n\t\t\t(function () {\n\t\t\t\tvar backdrop = document.getElementById(\"gloss-pop-backdrop\");\n\t\t\t\tvar win = document.getElementById(\"gloss-pop-win\");\n\t\t\t\tvar bar = document.getElementById(\"gloss-pop-bar\");\n\t\t\t\tvar titleEl = document.getElementById(\"gloss-pop-title\");\n\t\t\t\tvar closeBtn = document.getElementById(\"gloss-pop-close\");\n\t\t\t\tvar bodyEl = document.getElementById(\"gloss-pop-body\");\n\t\t\t\tvar previewEl = document.getElementById(\"gloss-rel-preview\");\n\t\t\t\tif (!backdrop || !win || !bodyEl) return;\n\n\t\t\t\tvar openerEl = null;\n\t\t\t\tvar currentSectionTitle = \"\";\n\t\t\t\tvar tx = 0, ty = 0;\n\n\t\t\t\tfunction resetPos() {\n\t\t\t\t\ttx = 0; ty = 0;\n\t\t\t\t\twin.style.setProperty(\"--win-x\", \"0px\");\n\t\t\t\t\twin.style.setProperty(\"--win-y\", \"0px\");\n\t\t\t\t}\n\n\t\t\t\tfunction hidePreview() {\n\t\t\t\t\tif (!previewEl) return;\n\t\t\t\t\tpreviewEl.hidden = true;\n\t\t\t\t\tpreviewEl.innerHTML = \"\";\n\t\t\t\t}\n\n\t\t\t\tfunction showPreview(pill) {\n\t\t\t\t\tif (!previewEl) return;\n\t\t\t\t\tvar slug = pill.dataset.slug;\n\t\t\t\t\tif (!slug) return;\n\t\t\t\t\tvar tpl = document.querySelector('template.gloss-rel-src[data-slug=\"' + slug + '\"]');\n\t\t\t\t\tif (!tpl) return;\n\t\t\t\t\tpreviewEl.innerHTML = \"\";\n\t\t\t\t\tpreviewEl.appendChild(document.importNode(tpl.content, true));\n\t\t\t\t\tpreviewEl.hidden = false;\n\t\t\t\t\tvar rect = pill.getBoundingClientRect();\n\t\t\t\t\tvar pw = previewEl.offsetWidth || 300;\n\t\t\t\t\tvar ph = previewEl.offsetHeight || 120;\n\t\t\t\t\tvar left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - pw - 8));\n\t\t\t\t\tvar top = rect.bottom + 8;\n\t\t\t\t\tif (top + ph > window.innerHeight - 8) {\n\t\t\t\t\t\ttop = Math.max(8, rect.top - ph - 8);\n\t\t\t\t\t}\n\t\t\t\t\tpreviewEl.style.left = left + \"px\";\n\t\t\t\t\tpreviewEl.style.top = top + \"px\";\n\t\t\t\t}\n\n\t\t\t\tfunction loadTemplate(tpl) {\n\t\t\t\t\tcurrentSectionTitle = tpl.dataset.title || \"Glossary\";\n\t\t\t\t\tif (titleEl) titleEl.textContent = currentSectionTitle;\n\t\t\t\t\tbodyEl.innerHTML = \"\";\n\t\t\t\t\tbodyEl.appendChild(document.importNode(tpl.content, true));\n\t\t\t\t\tbodyEl.scrollTop = 0;\n\t\t\t\t}\n\n\t\t\t\tfunction openPopup(summaryEl, tpl) {\n\t\t\t\t\tresetPos();\n\t\t\t\t\thidePreview();\n\t\t\t\t\topenerEl = summaryEl;\n\t\t\t\t\tloadTemplate(tpl);\n\t\t\t\t\tbackdrop.dataset.open = \"true\";\n\t\t\t\t\tbackdrop.setAttribute(\"aria-hidden\", \"false\");\n\t\t\t\t\tdocument.body.style.overflow = \"hidden\";\n\t\t\t\t\tif (closeBtn) closeBtn.focus();\n\t\t\t\t}\n\n\t\t\t\tfunction closePopup() {\n\t\t\t\t\thidePreview();\n\t\t\t\t\tbackdrop.dataset.open = \"false\";\n\t\t\t\t\tbackdrop.setAttribute(\"aria-hidden\", \"true\");\n\t\t\t\t\tdocument.body.style.overflow = \"\";\n\t\t\t\t\tbodyEl.innerHTML = \"\";\n\t\t\t\t\tcurrentSectionTitle = \"\";\n\t\t\t\t\tif (openerEl && openerEl.focus) openerEl.focus();\n\t\t\t\t\topenerEl = null;\n\t\t\t\t}\n\n\t\t\t\tfunction jumpToTerm(targetId, sectionTitle) {\n\t\t\t\t\thidePreview();\n\t\t\t\t\tif (sectionTitle && sectionTitle !== currentSectionTitle) {\n\t\t\t\t\t\tvar templates = document.querySelectorAll(\"template.glossary-popup-src\");\n\t\t\t\t\t\tfor (var i = 0; i < templates.length; i++) {\n\t\t\t\t\t\t\tif (templates[i].dataset.title === sectionTitle) {\n\t\t\t\t\t\t\t\tloadTemplate(templates[i]);\n\t\t\t\t\t\t\t\tbreak;\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tvar target = bodyEl.querySelector(\"#\" + targetId);\n\t\t\t\t\tif (!target) return;\n\t\t\t\t\ttarget.open = true;\n\t\t\t\t\ttarget.scrollIntoView({ block: \"start\", behavior: \"smooth\" });\n\t\t\t\t\ttarget.classList.add(\"is-target\");\n\t\t\t\t\tsetTimeout(function () {\n\t\t\t\t\t\ttarget.classList.remove(\"is-target\");\n\t\t\t\t\t}, 1600);\n\t\t\t\t}\n\n\t\t\t\tdocument.addEventListener(\"click\", function (e) {\n\t\t\t\t\tif (backdrop.dataset.open === \"true\") return;\n\t\t\t\t\tvar summary = e.target.closest && e.target.closest(\".glossary-section-summary\");\n\t\t\t\t\tif (!summary) return;\n\t\t\t\t\tvar details = summary.closest(\"details.glossary-section\");\n\t\t\t\t\tvar tpl = details && details.nextElementSibling;\n\t\t\t\t\tif (!tpl || !tpl.matches(\"template.glossary-popup-src\")) return;\n\t\t\t\t\te.preventDefault();\n\t\t\t\t\topenPopup(summary, tpl);\n\t\t\t\t});\n\n\t\t\t\tbodyEl.addEventListener(\"click\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-target]\");\n\t\t\t\t\tif (!pill) return;\n\t\t\t\t\te.preventDefault();\n\t\t\t\t\tjumpToTerm(pill.dataset.target, pill.dataset.section || \"\");\n\t\t\t\t});\n\n\t\t\t\tbodyEl.addEventListener(\"mouseover\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-slug]\");\n\t\t\t\t\tif (pill) showPreview(pill);\n\t\t\t\t});\n\t\t\t\tbodyEl.addEventListener(\"mouseout\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-slug]\");\n\t\t\t\t\tif (pill && (!e.relatedTarget || !pill.contains(e.relatedTarget))) hidePreview();\n\t\t\t\t});\n\t\t\t\tbodyEl.addEventListener(\"focusin\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-slug]\");\n\t\t\t\t\tif (pill) showPreview(pill);\n\t\t\t\t});\n\t\t\t\tbodyEl.addEventListener(\"focusout\", function (e) {\n\t\t\t\t\tvar pill = e.target.closest && e.target.closest(\"button.glossary-pill[data-slug]\");\n\t\t\t\t\tif (pill) hidePreview();\n\t\t\t\t});\n\t\t\t\tbodyEl.addEventListener(\"scroll\", hidePreview);\n\n\t\t\t\tif (closeBtn) closeBtn.addEventListener(\"click\", closePopup);\n\t\t\t\tbackdrop.addEventListener(\"click\", function (e) {\n\t\t\t\t\tif (e.target === backdrop) closePopup();\n\t\t\t\t});\n\t\t\t\tdocument.addEventListener(\"keydown\", function (e) {\n\t\t\t\t\tif (e.key === \"Escape\" && backdrop.dataset.open === \"true\") closePopup();\n\t\t\t\t});\n\n\t\t\t\t// Drag by title bar\n\t\t\t\tvar dragging = false, sx = 0, sy = 0, bx = 0, by = 0;\n\t\t\t\tif (bar) {\n\t\t\t\t\tbar.addEventListener(\"pointerdown\", function (e) {\n\t\t\t\t\t\tif (e.target.closest(\"a, button\")) return;\n\t\t\t\t\t\tdragging = true;\n\t\t\t\t\t\tsx = e.clientX; sy = e.clientY;\n\t\t\t\t\t\tbx = tx; by = ty;\n\t\t\t\t\t\tbar.setPointerCapture(e.pointerId);\n\t\t\t\t\t});\n\t\t\t\t\tbar.addEventListener(\"pointermove\", function (e) {\n\t\t\t\t\t\tif (!dragging) return;\n\t\t\t\t\t\ttx = bx + (e.clientX - sx);\n\t\t\t\t\t\tty = by + (e.clientY - sy);\n\t\t\t\t\t\twin.style.setProperty(\"--win-x\", tx + \"px\");\n\t\t\t\t\t\twin.style.setProperty(\"--win-y\", ty + \"px\");\n\t\t\t\t\t});\n\t\t\t\t\tbar.addEventListener(\"pointerup\", function () { dragging = false; });\n\t\t\t\t\tbar.addEventListener(\"pointercancel\", function () { dragging = false; });\n\t\t\t\t}\n\t\t\t})();\n\t\t</script> ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

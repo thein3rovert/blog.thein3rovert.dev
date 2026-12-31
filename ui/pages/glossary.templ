@@ -117,9 +117,6 @@ templ GlossaryPage(sections []GlossarySection, hasMermaid bool, totalWords int, 
 												if rt.Term.ShortMeaning != "" {
 													<span class="glossary-term-meaning">{ rt.Term.ShortMeaning }</span>
 												}
-												if rt.Term.Date != "" {
-													<span class="glossary-term-date">learnt { rt.Term.Date }</span>
-												}
 											</summary>
 											<div class="glossary-term-body">
 												if len(rt.Term.Also) > 0 {
